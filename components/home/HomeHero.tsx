@@ -1,5 +1,7 @@
 'use client';
 
+import { useHomeCatalogue } from './HomeCatalogue';
+
 import { useRouter } from 'next/navigation';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { ArrowRight, Check, IndianRupee, Ruler, Sparkles } from 'lucide-react';
@@ -67,7 +69,8 @@ const SEGMENTS: Record<Seg, { tab: string; icon: NeedIconName; noun: [string, st
 };
 const SEG_IDS = Object.keys(SEGMENTS) as Seg[];
 
-export function HomeHero({ properties, corridors }: { properties: Property[]; corridors: Corridor[] }) {
+export function HomeHero({ corridors }: { corridors: Corridor[] }) {
+  const properties = useHomeCatalogue();
   const router = useRouter();
   const reduced = useReducedMotionPreference();
   const [seg, setSeg] = useState<Seg>('residential');

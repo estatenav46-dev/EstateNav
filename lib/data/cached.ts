@@ -109,6 +109,9 @@ export async function getPublishedProperty(slug: string) {
   return property;
 }
 
+/** The data version this page is built from (see lib/data/cacheGeneration.ts). */
+export const getDataVersion = () => currentGeneration();
+
 /** Partners shown on the website (hidden ones are left out). */
 export const getDevelopers = guard(versioned('developers-visible', once('developers', async () => (await getRepos().developers.list()).filter((d) => !d.hidden)), ['catalogue']));
 export const getOfficeHubs = guard(versioned('office-hubs', once('office-hubs', () => getRepos().corridors.listOfficeHubs()), ['catalogue']));

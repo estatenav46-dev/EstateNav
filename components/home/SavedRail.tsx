@@ -1,5 +1,7 @@
 'use client';
 
+import { useHomeCatalogue } from './HomeCatalogue';
+
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import type { Property } from '@/lib/data/types';
@@ -10,7 +12,8 @@ import { Reveal } from '@/components/Reveal';
 import { SectionHeading } from './SectionHeading';
 
 // Signed-in visitors see their saved homes near the top of the home page.
-export function SavedRail({ properties }: { properties: Property[] }) {
+export function SavedRail() {
+  const properties = useHomeCatalogue();
   const { user } = useAuth();
   const ids = shortlistStore.useValue();
   if (!user || !ids.length) return null;

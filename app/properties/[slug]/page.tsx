@@ -38,6 +38,9 @@ export default async function PropertyPage({ params }: { params: { slug: string 
   const [all, corridors, developers, hubs, settings] = await Promise.all([getListingCards(), getCorridors(), getDevelopers(), getOfficeHubs(), getSettings()]);
   // Similar homes (area, BHK, price) for the rail and the automatic comparison.
   const similar = similarProperties(property, all, 6);
+  // Projects the comparison can swap in: the closest matches, not the whole catalogue (which would
+  // add ~1 MB to every project page).
+  const comparePool = similarProperties(property, all, 12).map((m) => m.property);
   const related = similar.map((m) => m.property);
 
   return (
@@ -50,7 +53,7 @@ export default async function PropertyPage({ params }: { params: { slug: string 
         hubs={hubs}
         related={related}
         similar={similar}
-        allProperties={all}
+        allProperties={comparePool}
         settings={settings}
       />
     </>

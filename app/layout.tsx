@@ -29,7 +29,8 @@ import { MobileDock } from '@/components/layout/MobileDock';
 import { CompareTray } from '@/components/listings/CompareTray';
 import { ContactSync } from '@/components/contact/ContactSync';
 import { WhatsAppFloat } from '@/components/contact/WhatsAppFloat';
-import { getCorridors, getListingCards, getSettings } from '@/lib/data/cached';
+import { getCorridors, getDataVersion, getListingCards, getSettings } from '@/lib/data/cached';
+import { LiveRefresh } from '@/components/layout/LiveRefresh';
 import { SITE_URL } from '@/lib/site';
 
 // Geist (SIL OFL, see app/fonts/LICENSE-Geist.txt), subset to Latin plus ₹ to keep the preload small.
@@ -70,7 +71,7 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [settings, corridors, properties] = await Promise.all([getSettings(), getCorridors(), getListingCards()]);
+  const [settings, corridors, properties, dataVersion] = await Promise.all([getSettings(), getCorridors(), getListingCards(), getDataVersion()]);
   const consent = { text: settings.consentText, version: settings.consentVersion, privacyNote: settings.privacyNote };
   // A tiny summary so the welcome concierge can count matches and show photos without loading listings.
   const catalogue = properties.map((p) => ({ id: p.id, zone: zoneOfCorridor(p.corridorId), seg: p.segment, rent: p.transaction === 'rent', price: p.priceMin, img: p.media.cover.url, title: p.title }));
@@ -107,6 +108,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <ZoneRegistry zones={corridors.flatMap((c) => (c.zone ? [{ id: c.id, zone: c.zone }] : []))} />
             <JsonLd data={siteJsonLd(settings)} />
             <BlueprintBackdrop />
+            <HideOnAdmin>
+              <LiveRefresh version={dataVersion} />
+            </HideOnAdmin>
             <HideOnAdmin>
               <ListPropertyBar whatsapp={settings.contact.whatsapp} launchUrl={launchBannerActive() ? LAUNCH_BANNER.url : undefined} />
             </HideOnAdmin>

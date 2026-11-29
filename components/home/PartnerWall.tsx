@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import type { Developer, Property } from '@/lib/data/types';
+import type { Developer } from '@/lib/data/types';
 import { useReducedMotionPreference } from '@/lib/ui/hooks';
 import { partnerLogo } from '@/lib/partnerLogos';
 import { SectionHeading } from './SectionHeading';
@@ -74,7 +74,9 @@ function Row({ partners, reverse, paused }: { partners: Partner[]; reverse?: boo
 // Channel partners (developer records in Firestore, managed on the admin's Partners page): the logo
 // uploaded there, else the official logo bundled in public/partners (lib/partnerLogos.ts), else the
 // name. Hidden partners never reach here.
-export function PartnerWall({ developers, properties }: { developers: Developer[]; properties: Property[] }) {
+// `projectCounts`: listings per developer id, counted on the server so the listings themselves
+// are not sent to the browser for this section.
+export function PartnerWall({ developers, projectCounts }: { developers: Developer[]; projectCounts: Record<string, number> }) {
   const reduced = useReducedMotionPreference();
   // Partners switched off on the admin's "Channel partner logos" page stay off the wall.
   const partners: Partner[] = developers
@@ -83,7 +85,7 @@ export function PartnerWall({ developers, properties }: { developers: Developer[
       // An uploaded logo wins; otherwise the official logo bundled with the site, if we have one.
       const bundled = partnerLogo(d.id, d.name);
       const logo = d.logo?.url ? { src: d.logo.url } : bundled;
-      return { id: d.id, name: d.name, logo, projects: properties.filter((p) => p.developerId === d.id).length };
+      return { id: d.id, name: d.name, logo, projects: projectCounts[d.id] ?? 0 };
     })
     .sort((a, b) => Number(Boolean(b.logo)) - Number(Boolean(a.logo)) || b.projects - a.projects || a.name.localeCompare(b.name));
   if (!partners.length) return null;

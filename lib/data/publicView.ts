@@ -25,9 +25,28 @@ export function toCardView(property: Property): Property {
     charges: [],
     paymentPlan: { type: property.paymentPlan.type, bookingPct: property.paymentPlan.bookingPct, stages: [] },
     commute: [],
-    configurations: property.configurations.map((c) => ({ ...c, floorPlanImageId: null })),
-    media: { ...property.media, floorPlans: [], masterPlan: null, brochure: null, gallery: property.media.gallery.slice(0, 8) },
+    configurations: property.configurations.map((c) => ({ ...c, floorPlanImageId: null, notes: '' })),
+    media: {
+      ...property.media,
+      // Cards need the picture, not storage paths or blurred previews (the cover keeps its preview).
+      cover: { ...property.media.cover, storagePath: '' },
+      floorPlans: [],
+      masterPlan: null,
+      brochure: null,
+      gallery: property.media.gallery.slice(0, 8).map(leanImage),
+    },
   };
+}
+
+const leanImage = (img: ImageRef): ImageRef => ({ ...img, storagePath: '', blurDataURL: '' });
+
+/**
+ * The card for pages that only show photos, names and prices (home page rails, hero): no nearby
+ * places, amenities, SEO text or commute data, which those pages never read. Keeps the data a
+ * phone downloads with the home page small.
+ */
+export function toTeaserCard(card: Property): Property {
+  return { ...card, nearby: [], amenities: [], commute: [], tagline: card.tagline, seo: { title: '', description: '', ogImageId: null } };
 }
 
 export function toPublicProperty(property: Property): Property {

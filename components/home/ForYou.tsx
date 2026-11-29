@@ -1,5 +1,7 @@
 'use client';
 
+import { useHomeCatalogue } from './HomeCatalogue';
+
 import { useMemo, useState } from 'react';
 import { PenLine, Sparkles } from 'lucide-react';
 import type { Property, SiteSettings } from '@/lib/data/types';
@@ -16,7 +18,8 @@ const GOAL_SEG: Record<string, string> = { 'buy-home': 'residential', plot: 'plo
 // "For you": until a visitor answers the welcome questions, the concierge sits right here in
 // the page. Afterwards the section turns into picks from those answers and, with cookie
 // consent, the areas and homes they looked at.
-export function ForYou({ properties, settings }: { properties: Property[]; settings: SiteSettings }) {
+export function ForYou({ settings }: { settings: SiteSettings }) {
+  const properties = useHomeCatalogue();
   const consent = consentStore.useValue();
   const profile = profileStore.useValue();
   const prefs = prefsStore.useValue();
