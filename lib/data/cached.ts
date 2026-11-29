@@ -1,7 +1,9 @@
+import { cache } from 'react';
 import { unstable_cache, unstable_noStore } from 'next/cache';
 import { getRepos } from '.';
 import { registerCorridorZones } from '@/lib/regions';
 import { toCardView, toPublicProperty } from './publicView';
+import { cacheGeneration } from './cacheGeneration';
 import type { Property } from './types';
 
 // Cached reads for public pages (ISR on Vercel). Admin publish actions call
@@ -45,6 +47,17 @@ function guard<A extends unknown[], T>(read: (...args: A) => Promise<T>): (...ar
   };
 }
 
+// Cached read stored under the current data version (lib/data/cacheGeneration.ts), so an admin
+// save (which bumps the version) is followed by fresh data, never one more round of the old.
+function versioned<A extends unknown[], T>(key: string, read: (...args: A) => Promise<T>, tags: string[]): (...args: A) => Promise<T> {
+  return async (...args: A) => {
+    const generation = await currentGeneration();
+    return unstable_cache(read, [key, generation], { tags, revalidate: REVALIDATE })(...args);
+  };
+}
+// Read once per page build (React's per-request cache), not once per data type.
+const currentGeneration = once('generation', cache(cacheGeneration));
+
 // Published listings that are not hidden and whose partner is not hidden (both set in the admin).
 async function loadPublished() {
   const repos = getRepos();
@@ -57,17 +70,13 @@ async function loadPublished() {
 // about 1 MB for 84 listings, inside Next.js's 2 MB limit per cached entry. (The full catalogue,
 // ~1.7 MB and growing, is not cached as one entry: past 2 MB Next.js silently skips caching and
 // every page view re-reads Firestore.) Project pages read their own listing below.
-const cachedCards = guard(
-  unstable_cache(once('cards', async () => (await loadPublished()).map(toCardView)), ['published-cards-v1'], {
-    tags: ['properties', 'catalogue'],
-    revalidate: REVALIDATE,
-  }),
-);
+const cachedCards = guard(versioned('published-cards-v1', once('cards', async () => (await loadPublished()).map(toCardView)), ['properties', 'catalogue']));
 
 // One project page's full listing: a single-document read, cached per slug and refreshed by the
 // same tags as the catalogue.
 const cachedProperty = guard(
-  unstable_cache(
+  versioned(
+    'published-property-v1',
     async (slug: string): Promise<Property | null> => {
       const repos = getRepos();
       const property = await repos.properties.getBySlug(slug);
@@ -76,11 +85,10 @@ const cachedProperty = guard(
       if (developer?.hidden) return null;
       return toPublicProperty(property);
     },
-    ['published-property-v1'],
-    { tags: ['properties', 'catalogue'], revalidate: REVALIDATE },
+    ['properties', 'catalogue'],
   ),
 );
-const cachedCorridors = guard(unstable_cache(once('corridors', () => getRepos().corridors.list()), ['corridors'], { tags: ['catalogue'], revalidate: REVALIDATE }));
+const cachedCorridors = guard(versioned('corridors', once('corridors', () => getRepos().corridors.list()), ['catalogue']));
 
 /** Corridors, with their admin-set regions registered for zoneOfCorridor(). */
 export async function getCorridors() {
@@ -102,8 +110,8 @@ export async function getPublishedProperty(slug: string) {
 }
 
 /** Partners shown on the website (hidden ones are left out). */
-export const getDevelopers = guard(unstable_cache(once('developers', async () => (await getRepos().developers.list()).filter((d) => !d.hidden)), ['developers-visible'], { tags: ['catalogue'], revalidate: REVALIDATE }));
-export const getOfficeHubs = guard(unstable_cache(once('office-hubs', () => getRepos().corridors.listOfficeHubs()), ['office-hubs'], { tags: ['catalogue'], revalidate: REVALIDATE }));
-export const getMarketSnapshots = guard(unstable_cache(once('market', () => getRepos().corridors.listMarketSnapshots()), ['market-snapshots'], { tags: ['catalogue'], revalidate: REVALIDATE }));
-export const getPublishedBlogs = guard(unstable_cache(once('blogs', () => getRepos().blogs.listPublished()), ['published-blogs'], { tags: ['blogs'], revalidate: REVALIDATE }));
-export const getSettings = guard(unstable_cache(once('settings', () => getRepos().settings.get()), ['site-settings'], { tags: ['settings'], revalidate: REVALIDATE }));
+export const getDevelopers = guard(versioned('developers-visible', once('developers', async () => (await getRepos().developers.list()).filter((d) => !d.hidden)), ['catalogue']));
+export const getOfficeHubs = guard(versioned('office-hubs', once('office-hubs', () => getRepos().corridors.listOfficeHubs()), ['catalogue']));
+export const getMarketSnapshots = guard(versioned('market-snapshots', once('market', () => getRepos().corridors.listMarketSnapshots()), ['catalogue']));
+export const getPublishedBlogs = guard(versioned('published-blogs', once('blogs', () => getRepos().blogs.listPublished()), ['blogs']));
+export const getSettings = guard(versioned('site-settings', once('settings', () => getRepos().settings.get()), ['settings']));
