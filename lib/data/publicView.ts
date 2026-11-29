@@ -10,14 +10,16 @@ import type { ImageRef, Property } from './types';
  * The listing as list pages need it (cards, search, compare, shortlist): long text, plans,
  * documents, charges and the rest of the detail page are left out so pages load faster.
  */
+const CARD_NEARBY = new Set(['it-park', 'landmark', 'metro', 'railway', 'bus', 'school', 'college', 'hospital']);
+
 export function toCardView(property: Property): Property {
   return {
     ...property,
     description: '',
     highlights: [],
     specifications: [],
-    // Only the IT-park entries, which the tech-park search (lib/techParks.ts) reads.
-    nearby: property.nearby.filter((n) => n.category === 'it-park' || n.category === 'landmark'),
+    // Only what lists read: IT parks (tech-park search) and transit, schools and hospitals (comparison table).
+    nearby: property.nearby.filter((n) => CARD_NEARBY.has(n.category)),
     documents: [],
     extraDetails: [],
     charges: [],

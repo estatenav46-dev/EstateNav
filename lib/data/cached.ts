@@ -53,25 +53,33 @@ async function loadPublished() {
   return properties.filter((p) => !p.hidden && !hiddenPartners.has(p.developerId)).map(toPublicProperty);
 }
 
-// The catalogue is too large for Next.js's data cache (2 MB per entry; it was ~3 MB, so it was never
-// stored and every page view re-read Firestore). It is kept in this server's memory instead, keyed
-// by a tiny version stamp that does live in the data cache: an admin publish (revalidateTag) or the
-// hourly refresh gives a new stamp, and the next request reloads the listings once.
-const catalogueVersion = unstable_cache(async () => new Date().toISOString(), ['catalogue-version'], { tags: ['properties', 'catalogue'], revalidate: REVALIDATE });
-let catalogue: { version: string; data: Promise<Property[]> } | null = null;
-const cachedProperties = guard(async () => {
-  const version = await catalogueVersion();
-  if (!catalogue || catalogue.version !== version) {
-    const data = once('properties', loadPublished)();
-    const entry = { version, data };
-    catalogue = entry;
-    // A failed load is not kept: the next request tries again.
-    data.catch(() => {
-      if (catalogue === entry) catalogue = null;
-    });
-  }
-  return catalogue.data;
-});
+// Every list (home, explore, header, similar homes, compare) uses the card view of the catalogue:
+// about 1 MB for 84 listings, inside Next.js's 2 MB limit per cached entry. (The full catalogue,
+// ~1.7 MB and growing, is not cached as one entry: past 2 MB Next.js silently skips caching and
+// every page view re-reads Firestore.) Project pages read their own listing below.
+const cachedCards = guard(
+  unstable_cache(once('cards', async () => (await loadPublished()).map(toCardView)), ['published-cards-v1'], {
+    tags: ['properties', 'catalogue'],
+    revalidate: REVALIDATE,
+  }),
+);
+
+// One project page's full listing: a single-document read, cached per slug and refreshed by the
+// same tags as the catalogue.
+const cachedProperty = guard(
+  unstable_cache(
+    async (slug: string): Promise<Property | null> => {
+      const repos = getRepos();
+      const property = await repos.properties.getBySlug(slug);
+      if (!property || property.status !== 'published' || property.hidden) return null;
+      const developer = property.developerId ? await repos.developers.get(property.developerId) : null;
+      if (developer?.hidden) return null;
+      return toPublicProperty(property);
+    },
+    ['published-property-v1'],
+    { tags: ['properties', 'catalogue'], revalidate: REVALIDATE },
+  ),
+);
 const cachedCorridors = guard(unstable_cache(once('corridors', () => getRepos().corridors.list()), ['corridors'], { tags: ['catalogue'], revalidate: REVALIDATE }));
 
 /** Corridors, with their admin-set regions registered for zoneOfCorridor(). */
@@ -81,20 +89,16 @@ export async function getCorridors() {
   return corridors;
 }
 
-/** Published listings; corridors load alongside so region lookups are ready. */
-export async function getPublishedProperties() {
-  const [properties] = await Promise.all([cachedProperties(), getCorridors()]);
-  return properties;
-}
-
-/** Published listings for cards, search and compare (lighter than the full records). */
+/** Published listings as cards (lighter than full records); corridors load alongside so region lookups are ready. */
 export async function getListingCards() {
-  return (await getPublishedProperties()).map(toCardView);
+  const [cards] = await Promise.all([cachedCards(), getCorridors()]);
+  return cards;
 }
 
+/** One published listing in full, or null. */
 export async function getPublishedProperty(slug: string) {
-  const all = await getPublishedProperties();
-  return all.find((property) => property.slug === slug) ?? null;
+  const [property] = await Promise.all([cachedProperty(slug), getCorridors()]);
+  return property;
 }
 
 /** Partners shown on the website (hidden ones are left out). */

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import PropertyDetail from './PropertyDetail';
 import { JsonLd } from '@/components/ui/JsonLd';
-import { getCorridors, getDevelopers, getListingCards, getOfficeHubs, getPublishedProperties, getPublishedProperty, getSettings } from '@/lib/data/cached';
+import { getCorridors, getDevelopers, getListingCards, getOfficeHubs, getPublishedProperty, getSettings } from '@/lib/data/cached';
 import { breadcrumbJsonLd, faqJsonLd, propertyBreadcrumbs, propertyFaqs, propertyJsonLd, propertyPlaceJsonLd, propertySeo } from '@/lib/seo';
 import { similarProperties } from '@/lib/similar';
 
@@ -12,7 +12,7 @@ export const revalidate = 3600;
 // can't be read during the build, build none ahead rather than failing the deploy.
 export async function generateStaticParams() {
   try {
-    const properties = await getPublishedProperties();
+    const properties = await getListingCards();
     return properties.map((p) => ({ slug: p.slug }));
   } catch {
     return [];

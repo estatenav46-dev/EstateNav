@@ -29,7 +29,7 @@ import { MobileDock } from '@/components/layout/MobileDock';
 import { CompareTray } from '@/components/listings/CompareTray';
 import { ContactSync } from '@/components/contact/ContactSync';
 import { WhatsAppFloat } from '@/components/contact/WhatsAppFloat';
-import { getCorridors, getPublishedProperties, getSettings } from '@/lib/data/cached';
+import { getCorridors, getListingCards, getSettings } from '@/lib/data/cached';
 import { SITE_URL } from '@/lib/site';
 
 // Geist (SIL OFL, see app/fonts/LICENSE-Geist.txt), subset to Latin plus ₹ to keep the preload small.
@@ -70,7 +70,7 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [settings, corridors, properties] = await Promise.all([getSettings(), getCorridors(), getPublishedProperties()]);
+  const [settings, corridors, properties] = await Promise.all([getSettings(), getCorridors(), getListingCards()]);
   const consent = { text: settings.consentText, version: settings.consentVersion, privacyNote: settings.privacyNote };
   // A tiny summary so the welcome concierge can count matches and show photos without loading listings.
   const catalogue = properties.map((p) => ({ id: p.id, zone: zoneOfCorridor(p.corridorId), seg: p.segment, rent: p.transaction === 'rent', price: p.priceMin, img: p.media.cover.url, title: p.title }));
