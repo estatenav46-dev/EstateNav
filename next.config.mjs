@@ -31,16 +31,9 @@ const nextConfig = {
     staleTimes: { dynamic: 30, static: 300 },
   },
   images: {
-    formats: ['image/avif', 'image/webp'],
-    // Optimised images stay cached for 30 days (Cloudinary URLs change when a photo changes).
-    minimumCacheTTL: 60 * 60 * 24 * 30,
-    remotePatterns: [
-      { protocol: 'https', hostname: 'res.cloudinary.com' },
-      { protocol: 'https', hostname: 'images.unsplash.com' },
-      { protocol: 'https', hostname: 'assets.abheeventures.co.in' },
-      { protocol: 'https', hostname: 'firebasestorage.googleapis.com' },
-      { protocol: 'https', hostname: 'storage.googleapis.com' },
-    ],
+    // Photos are resized by Cloudinary (see lib/imageLoader.js), not by Vercel's paid optimiser.
+    loader: 'custom',
+    loaderFile: './lib/imageLoader.js',
   },
   async headers() {
     return [
