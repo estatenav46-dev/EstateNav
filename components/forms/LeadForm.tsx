@@ -189,7 +189,7 @@ export function LeadForm({ consent, source, whatsapp, advisorName, property, int
       {serverError && <p role="alert" className={`text-sm text-danger ${variant === 'inline' ? 'sm:col-span-2 lg:col-span-4' : ''}`}>{serverError}</p>}
       <p className={`text-2xs leading-relaxed text-ink-muted ${variant === 'inline' ? 'sm:col-span-2 lg:col-span-4' : ''}`}>
         {variant === 'inline' && <span className="mr-1 text-ink">{consent.privacyNote}</span>}
-        {consent.text}
+        {consent.text} <a href="/privacy" target="_blank" className="underline underline-offset-2">Privacy policy</a>
       </p>
     </form>
   );

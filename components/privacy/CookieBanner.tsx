@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { ArrowRight, ChevronDown, X } from 'lucide-react';
@@ -82,7 +83,7 @@ export function CookieBanner() {
           )}
         </div>
         <p className="relative mt-3 text-sm leading-relaxed text-[rgb(var(--on-night)/0.72)]">
-          Essential cookies keep EstateNav running. With your OK we also remember the areas and homes you explore, to line up better matches, and let Google measure our ads. Never sold; change it any time from the footer.
+          Essential cookies keep EstateNav running. With your OK we also remember the areas and homes you explore, to line up better matches, and let Google measure our ads. Never sold; change it any time from the footer. <Link href="/privacy" className="underline underline-offset-4 hover:text-[rgb(var(--on-night))]">Privacy policy</Link>
         </p>
 
         <div className={`grid transition-[grid-template-rows,opacity,margin] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${custom ? 'mt-4 grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>

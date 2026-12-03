@@ -104,6 +104,12 @@ export function SiteFooter({ settings, corridors, pages = [], searches = [] }: {
                 <a href="/sitemap.xml" className={link}>Sitemap</a>
               </li>
               <li>
+                <Link href="/privacy" className={link}>Privacy policy</Link>
+              </li>
+              <li>
+                <Link href="/terms" className={link}>Terms of use</Link>
+              </li>
+              <li>
                 <CookieSettingsLink className={link} />
               </li>
             </ul>
