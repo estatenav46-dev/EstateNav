@@ -30,7 +30,7 @@ export { expect };
 /** Answer the cookie banner and the welcome dialog in advance, for tests about something else. */
 export async function quiet(page: Page) {
   await page.addInitScript(() => {
-    localStorage.setItem('estatenav:consent', JSON.stringify({ analytics: false, decidedAt: new Date().toISOString(), version: '2026-11' }));
+    localStorage.setItem('estatenav:consent', JSON.stringify({ analytics: false, decidedAt: new Date().toISOString(), version: '2026-12' }));
     localStorage.setItem('estatenav:concierge', JSON.stringify({ state: 'done', at: new Date().toISOString(), count: 1 }));
   });
 }

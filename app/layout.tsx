@@ -8,6 +8,7 @@ import { AuthModal } from '@/components/auth/AuthModal';
 import { WishlistSync } from '@/components/auth/WishlistSync';
 import { Interactions } from '@/components/ui/Interactions';
 import { VisitorTracker } from '@/components/privacy/VisitorTracker';
+import { GoogleTag } from '@/components/privacy/GoogleTag';
 import { CookieBanner } from '@/components/privacy/CookieBanner';
 import { WelcomeConcierge } from '@/components/concierge/WelcomeConcierge';
 import { comingSoonZones, liveZones, zoneOfCorridor } from '@/lib/regions';
@@ -98,6 +99,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   return (
     <html lang="en-IN" suppressHydrationWarning className={`${sans.variable} ${mono.variable} ${serif.variable}`}>
+      <head>
+        <GoogleTag />
+      </head>
       <body className="flex min-h-screen flex-col">
         <ContactSync whatsapp={settings.contact.whatsapp} />
         <Providers>

@@ -82,7 +82,7 @@ export function CookieBanner() {
           )}
         </div>
         <p className="relative mt-3 text-sm leading-relaxed text-[rgb(var(--on-night)/0.72)]">
-          Essential cookies keep EstateNav running. With your OK we also remember the areas and homes you explore, to line up better matches. Never sold; change it any time from the footer.
+          Essential cookies keep EstateNav running. With your OK we also remember the areas and homes you explore, to line up better matches, and let Google measure our ads. Never sold; change it any time from the footer.
         </p>
 
         <div className={`grid transition-[grid-template-rows,opacity,margin] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${custom ? 'mt-4 grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
@@ -98,10 +98,10 @@ export function CookieBanner() {
               </li>
               <li className="flex items-center gap-4 p-3.5">
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold">Personalisation</p>
-                  <p className="text-xs text-[rgb(var(--on-night)/0.6)]">Areas and homes you view, for better matches.</p>
+                  <p className="text-sm font-semibold">Personalisation and ad measurement</p>
+                  <p className="text-xs text-[rgb(var(--on-night)/0.6)]">Areas and homes you view, for better matches, and Google cookies that show which ads work.</p>
                 </div>
-                <Switch on={personal} onToggle={() => setPersonal((v) => !v)} label="Personalisation cookies" />
+                <Switch on={personal} onToggle={() => setPersonal((v) => !v)} label="Personalisation and ad measurement cookies" />
               </li>
             </ul>
             )}

@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { ArrowLeft, ArrowRight, Check, Loader2, ShieldCheck, X } from 'lucide-react';
+import { reportEnquiryConversion } from '@/lib/googleAds';
 import { saveWelcomeLead } from '@/app/actions/visitors';
 import { savePrefs, track, visitorId } from '@/lib/ui/visitor';
 import { NeedIcon, type NeedIconName } from '@/components/icons/NeedIcons';
@@ -235,6 +236,7 @@ export function ConciergeCard({ variant, consent, advisorName, catalogue, onClos
       return;
     }
     savePrefs({ goal: answers.goal, region: answers.region || 'any', budget: answers.budget || 'any', name: firstName });
+    if (!trap) reportEnquiryConversion();
     track('cta', { kind: 'welcome', zone: answers.region, budget: answers.budget });
     writeConciergeState('done');
     onDone?.();

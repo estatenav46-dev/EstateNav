@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 // Works with any catalogue size, including an empty one before the first listing is published.
 const quiet = async (page: import('@playwright/test').Page) =>
   page.addInitScript(() => {
-    localStorage.setItem('estatenav:consent', JSON.stringify({ analytics: false, decidedAt: new Date().toISOString(), version: '2026-11' }));
+    localStorage.setItem('estatenav:consent', JSON.stringify({ analytics: false, decidedAt: new Date().toISOString(), version: '2026-12' }));
     localStorage.setItem('estatenav:concierge', JSON.stringify({ state: 'done', at: new Date().toISOString(), count: 1 }));
   });
 

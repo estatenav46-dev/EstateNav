@@ -14,7 +14,7 @@ test.describe('first visit', () => {
   });
 
   test('welcome concierge: goal → region → budget → details, then matches', async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem('estatenav:consent', JSON.stringify({ analytics: false, decidedAt: new Date().toISOString(), version: '2026-11' })));
+    await page.addInitScript(() => localStorage.setItem('estatenav:consent', JSON.stringify({ analytics: false, decidedAt: new Date().toISOString(), version: '2026-12' })));
     await page.goto('/');
     const dialog = page.locator('dialog[open]');
     await expect(dialog).toBeVisible({ timeout: 15_000 });
@@ -31,7 +31,7 @@ test.describe('first visit', () => {
   });
 
   test('welcome concierge can be closed and does not come straight back', async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem('estatenav:consent', JSON.stringify({ analytics: false, decidedAt: new Date().toISOString(), version: '2026-11' })));
+    await page.addInitScript(() => localStorage.setItem('estatenav:consent', JSON.stringify({ analytics: false, decidedAt: new Date().toISOString(), version: '2026-12' })));
     await page.goto('/');
     const dialog = page.locator('dialog[open]');
     await expect(dialog).toBeVisible({ timeout: 15_000 });

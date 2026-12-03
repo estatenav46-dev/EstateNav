@@ -1,5 +1,6 @@
 'use client';
 
+import { updateGoogleConsent } from '@/lib/googleAds';
 import { createStore } from './stores';
 
 // Consent, visitor id and personalisation signals.
@@ -8,7 +9,7 @@ import { createStore } from './stores';
 //   as a small interest profile used for the "Picked for you" rail.
 
 export type Consent = { analytics: boolean; decidedAt: string; version: string };
-export const CONSENT_VERSION = '2026-11';
+export const CONSENT_VERSION = '2026-12';
 const CONSENT_KEY = 'estatenav:consent';
 const VID_KEY = 'estatenav:vid';
 const PROFILE_KEY = 'estatenav:profile';
@@ -50,7 +51,9 @@ const remove = (key: string) => {
 
 export function loadVisitorState() {
   const consent = read<Consent>(CONSENT_KEY);
-  consentStore.set(consent && consent.version === CONSENT_VERSION ? consent : null);
+  const current = consent && consent.version === CONSENT_VERSION ? consent : null;
+  consentStore.set(current);
+  if (current?.analytics) updateGoogleConsent(true);
   if (consent?.analytics) profileStore.set(read<Profile>(PROFILE_KEY) ?? { interest: {}, viewed: [] });
   prefsStore.set(read<Prefs>(PREFS_KEY));
 }
@@ -61,6 +64,7 @@ export function setConsent(analytics: boolean) {
   const value: Consent = { analytics, decidedAt: new Date().toISOString(), version: CONSENT_VERSION };
   write(CONSENT_KEY, value);
   consentStore.set(value);
+  updateGoogleConsent(analytics);
   cookieSettingsStore.set(false);
   if (!analytics) {
     // Withdrawing consent clears the personalisation data kept on this device.

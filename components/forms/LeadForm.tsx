@@ -8,6 +8,7 @@ import { MessageCircle, ShieldCheck } from 'lucide-react';
 import { submitEnquiry } from '@/app/actions/enquiries';
 import { leadFieldsSchema } from '@/lib/data/schemas';
 import type { EnquiryIntent, EnquirySource } from '@/lib/data/types';
+import { reportEnquiryConversion } from '@/lib/googleAds';
 import { whatsAppLink } from '@/lib/contact';
 import { INTENT_LABEL } from '@/lib/property';
 import { Stamp } from './Stamp';
@@ -95,6 +96,7 @@ export function LeadForm({ consent, source, whatsapp, advisorName, property, int
       utm: readUtm(),
     });
     if (result.ok) {
+      if (!values.website) reportEnquiryConversion(result.id);
       setDone({ name: String(values.name).split(' ')[0], intent: values.intent as EnquiryIntent });
       return;
     }

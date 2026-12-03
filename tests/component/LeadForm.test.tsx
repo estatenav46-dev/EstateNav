@@ -47,6 +47,22 @@ describe('LeadForm', () => {
     expect(decodeURIComponent(followUp.getAttribute('href')!)).toContain('My name is Asha');
   });
 
+  it('reports one Google Ads conversion for a saved enquiry and none for a refused one', async () => {
+    const gtag = vi.fn();
+    window.gtag = gtag;
+    submitEnquiry.mockResolvedValueOnce({ ok: false, message: 'Try again.', fieldErrors: {} });
+    renderForm();
+    type(/^name/i, 'Asha Rao');
+    type(/mobile/i, '98765 43210');
+    submit();
+    await screen.findByText('Try again.');
+    expect(gtag).not.toHaveBeenCalled();
+    submit();
+    await screen.findByRole('status');
+    expect(gtag.mock.calls).toEqual([['event', 'conversion', { send_to: 'AW-18601881015/1SK9CKfsycEdELfbiKZF', value: 1, currency: 'INR', transaction_id: 'e1' }]]);
+    delete window.gtag;
+  });
+
   it('shows the server message and field errors when the server refuses', async () => {
     submitEnquiry.mockResolvedValue({ ok: false, message: 'Please check the highlighted fields.', fieldErrors: { phone: 'Enter a 10-digit Indian mobile number' } });
     renderForm();
