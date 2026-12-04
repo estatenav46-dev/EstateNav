@@ -11,7 +11,7 @@ import { NeedIcon, type NeedIconName } from '@/components/icons/NeedIcons';
 import { NumberRoll } from '@/components/ui/NumberRoll';
 import { startNavProgress } from '@/components/ui/NavProgress';
 
-export type CatalogueItem = { id: string; zone: string; seg: string; rent: boolean; price: number; img: string; title: string };
+export type CatalogueItem = { id: string; zone: string; seg: string; rent: boolean; price: number; units?: number | null; img: string; title: string };
 export type ConsentCopy = { text: string; version: string; privacyNote: string };
 
 const STORE_KEY = 'estatenav:concierge';
@@ -174,6 +174,10 @@ export function ConciergeCard({ variant, consent, advisorName, catalogue, onClos
   const questions = steps.length - 1;
   const matches = useMemo(() => matching(catalogue, answers), [catalogue, answers]);
   const photos = (matches.length ? matches : catalogue).slice(0, 3);
+  // Homes = the developers' unit counts added up. Projects without a count make the total a minimum ("+").
+  const homes = matches.reduce((n, p) => n + (p.units ?? 0), 0);
+  const someUnknown = matches.some((p) => !p.units);
+  const projects = `${matches.length} ${matches.length === 1 ? 'project' : 'projects'}`;
   const firstName = name.trim().split(/\s+/)[0];
   const chosen = [
     GOALS.find((g) => g.id === answers.goal)?.label,
@@ -258,12 +262,14 @@ export function ConciergeCard({ variant, consent, advisorName, catalogue, onClos
         </p>
 
         <div className={`flex items-end gap-3 ${inline ? 'mt-4' : 'mt-5 md:mt-8'}`}>
-          <span className={`font-serif leading-none tracking-[-0.04em] text-forest-on ${inline ? 'text-[2rem]' : 'text-[2.75rem] sm:text-[3.25rem]'}`}>
-            <NumberRoll value={matches.length} />
+          <span className={`inline-flex shrink-0 items-start whitespace-nowrap font-serif leading-none tracking-[-0.04em] text-forest-on ${inline ? 'text-[2rem]' : 'text-[2.75rem] sm:text-[3.25rem]'}`}>
+            <NumberRoll value={homes || matches.length} group />
+            {homes > 0 && someUnknown && <span aria-hidden="true" className="ml-0.5 text-[0.55em] text-brass">+</span>}
           </span>
           <span className="pb-1.5 text-sm text-forest-on/75" aria-live="polite">
-            verified {matches.length === 1 ? 'home matches' : 'homes match'}
-            <br className="hidden sm:block" /> {chosen.length ? 'your answers so far' : 'before you answer'}
+            <span className="sr-only">{(homes || matches.length).toLocaleString('en-IN')}{homes > 0 && someUnknown ? '+' : ''} </span>
+            {homes > 0 ? `verified homes in ${projects}` : `verified ${matches.length === 1 ? 'project' : 'projects'}`}
+            <br className="hidden sm:block" /> {chosen.length ? 'match your answers so far' : 'before you answer'}
           </span>
         </div>
         {chosen.length > 0 && (
@@ -391,7 +397,7 @@ export function ConciergeCard({ variant, consent, advisorName, catalogue, onClos
             <form onSubmit={submit} noValidate className="flex flex-1 flex-col">
               {heading(STEP_TITLE.details)}
               <p className="mt-1.5 text-sm text-ink-muted">
-                {matches.length > 0 ? `${matches.length} ${matches.length === 1 ? 'home fits' : 'homes fit'} so far. ` : 'Nothing listed yet, but we can look for you. '}
+                {matches.length > 0 ? `${projects} ${matches.length === 1 ? 'fits' : 'fit'} so far. ` : 'Nothing listed yet, but we can look for you. '}
                 Our advisor will share them on WhatsApp.
               </p>
               <div className="mt-5 grid gap-3">
@@ -450,7 +456,7 @@ export function ConciergeCard({ variant, consent, advisorName, catalogue, onClos
               </svg>
               {heading(`Thank you${firstName ? `, ${firstName}` : ''}.`)}
               <p className="mt-2 max-w-sm text-sm text-ink-muted">
-                {matches.length > 0 ? `${matches.length} ${matches.length === 1 ? 'home matches' : 'homes match'} what you told us.` : 'We will look for homes that match.'} {advisorName} will reach you on WhatsApp or a call.
+                {matches.length > 0 ? `${projects} ${matches.length === 1 ? 'matches' : 'match'} what you told us.` : 'We will look for homes that match.'} {advisorName} will reach you on WhatsApp or a call.
               </p>
               <div className="mt-6 flex w-full max-w-sm flex-col gap-2">
                 <button

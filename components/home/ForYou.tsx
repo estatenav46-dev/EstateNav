@@ -25,7 +25,7 @@ export function ForYou({ settings }: { settings: SiteSettings }) {
   const prefs = prefsStore.useValue();
   const [justDone, setJustDone] = useState(false);
   const catalogue = useMemo(
-    () => properties.map((p) => ({ id: p.id, zone: zoneOfCorridor(p.corridorId), seg: p.segment, rent: p.transaction === 'rent', price: p.priceMin, img: p.media.cover.url, title: p.title })),
+    () => properties.map((p) => ({ id: p.id, zone: zoneOfCorridor(p.corridorId), seg: p.segment, rent: p.transaction === 'rent', price: p.priceMin, units: p.facts.totalUnits ?? null, img: p.media.cover.url, title: p.title })),
     [properties],
   );
 

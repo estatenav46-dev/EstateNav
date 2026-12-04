@@ -75,7 +75,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const [settings, corridors, properties, dataVersion] = await Promise.all([getSettings(), getCorridors(), getListingCards(), getDataVersion()]);
   const consent = { text: settings.consentText, version: settings.consentVersion, privacyNote: settings.privacyNote };
   // A tiny summary so the welcome concierge can count matches and show photos without loading listings.
-  const catalogue = properties.map((p) => ({ id: p.id, zone: zoneOfCorridor(p.corridorId), seg: p.segment, rent: p.transaction === 'rent', price: p.priceMin, img: p.media.cover.url, title: p.title }));
+  const catalogue = properties.map((p) => ({ id: p.id, zone: zoneOfCorridor(p.corridorId), seg: p.segment, rent: p.transaction === 'rent', price: p.priceMin, units: p.facts.totalUnits ?? null, img: p.media.cover.url, title: p.title }));
   // Search pages that exist right now, for the footer's links (see lib/landing.ts).
   const landing = allLandingPages(properties, corridors);
   const searches = landing
