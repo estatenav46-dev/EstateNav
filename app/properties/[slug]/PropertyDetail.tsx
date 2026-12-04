@@ -48,7 +48,8 @@ function Section({ id, title, children, aside }: { id: string; title: string; ch
 const AMENITY_GROUPS_SHOWN = 4;
 const AMENITIES_PER_GROUP = 4;
 const SPECS_SHOWN = 6;
-const NEARBY_PER_GROUP = 3;
+// Rows per nearby column (Transit, Work…); each column has its own "Show more".
+const NEARBY_PER_GROUP = 4;
 const extra = (hide: boolean) => (hide ? { 'data-extra': '' } : {});
 
 const monthYear = (iso: string | null | undefined) => {
@@ -99,7 +100,6 @@ export default function PropertyDetail({ property, developer, corridors, hubs, s
   const plansCount = property.media.floorPlans.length + (property.media.masterPlan ? 1 : 0);
   const amenitiesHidden = amenityGroups.reduce((n, g, gi) => n + (gi < AMENITY_GROUPS_SHOWN ? Math.max(0, g.items.length - AMENITIES_PER_GROUP) : g.items.length), 0);
   const nearbyGroups = NEARBY_GROUPS.map((g) => ({ ...g, items: property.nearby.filter((n) => g.categories.includes(n.category)) })).filter((g) => g.items.length);
-  const nearbyHidden = nearbyGroups.reduce((n, g) => n + Math.max(0, g.items.length - NEARBY_PER_GROUP), 0);
   const commuteHubs = hubs.filter((h) => property.commute.some((c) => c.hubId === h.id));
   const extraGroups = Array.from(new Set(property.extraDetails.map((x) => x.group || 'More details'))).map((group) => ({ group, items: property.extraDetails.filter((x) => (x.group || 'More details') === group) }));
   const hasVerification = Boolean(property.rera.number || property.approvals.khata || property.approvals.planAuthority || property.approvals.titleCheck || property.bankApprovals.length);
@@ -340,11 +340,11 @@ export default function PropertyDetail({ property, developer, corridors, hubs, s
             </a>
           </div>
           {nearbyGroups.length > 0 ? (
-            <ShowMore hidden={nearbyHidden}>
             <div className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-[repeat(auto-fit,minmax(15rem,1fr))]">
               {nearbyGroups.map((g) => (
                 <div key={g.id}>
                   <h3 className="text-2xs font-semibold uppercase tracking-[0.12em] text-ink-muted">{g.label}</h3>
+                  <ShowMore hidden={g.items.length - NEARBY_PER_GROUP} size="small">
                   <ul className="mt-2 divide-y divide-line border-y border-line">
                     {g.items.map((n, i) => (
                       <li key={n.id} {...extra(i >= NEARBY_PER_GROUP)} className="flex items-center justify-between gap-3 py-2 text-sm">
@@ -360,11 +360,11 @@ export default function PropertyDetail({ property, developer, corridors, hubs, s
                       </li>
                     ))}
                   </ul>
+                  </ShowMore>
                 </div>
               ))}
               <p className="col-span-full text-2xs text-ink-muted">Approximate distances and drive times by road; they vary with route and traffic.</p>
             </div>
-            </ShowMore>
           ) : (
             <p className="mt-3 text-sm text-ink-muted">Ask the advisor for schools, hospitals, metro and office commutes near {property.locality}.</p>
           )}
