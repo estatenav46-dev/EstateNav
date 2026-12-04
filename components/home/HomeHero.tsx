@@ -29,7 +29,7 @@ const SEGMENTS: Record<Seg, { tab: string; icon: NeedIconName; noun: [string, st
   residential: {
     tab: 'Residential',
     icon: 'apartment',
-    noun: ['home', 'homes'],
+    noun: ['project', 'projects'],
     headline: ['Verified homes across', 'Bengaluru’s growth corridors.'],
     sub: 'Direct developer pricing, zero buyer brokerage and K-RERA details you can check yourself.',
     placeholder: 'Micro-market or project, e.g. Whitefield…',
@@ -39,7 +39,7 @@ const SEGMENTS: Record<Seg, { tab: string; icon: NeedIconName; noun: [string, st
   plot: {
     tab: 'Plots',
     icon: 'plot',
-    noun: ['plot', 'plots'],
+    noun: ['plot project', 'plot projects'],
     headline: ['Plots with the', 'paperwork in view.'],
     sub: 'Gated layouts on the Sarjapur and Whitefield belts, with approval and title details shown wherever we hold them.',
     placeholder: 'Plotted belt or layout, e.g. Sarjapur…',
@@ -54,7 +54,7 @@ const SEGMENTS: Record<Seg, { tab: string; icon: NeedIconName; noun: [string, st
   commercial: {
     tab: 'Commercial',
     icon: 'office',
-    noun: ['workspace', 'workspaces'],
+    noun: ['commercial project', 'commercial projects'],
     headline: ['Workspaces on the', 'city’s tech corridors.'],
     sub: 'Warm-shell floors and managed suites on Outer Ring Road and North Bengaluru, leased on direct terms.',
     placeholder: 'Tech corridor, e.g. Outer Ring Road…',

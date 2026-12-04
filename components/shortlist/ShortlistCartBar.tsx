@@ -18,7 +18,7 @@ export function ShortlistCartBar() {
   const count = shortlist.length;
   // The official number from the site settings (see ContactSync).
   const whatsappUrl = whatsAppLink(
-    `Hi EstateNav, I have shortlisted ${count} ${count === 1 ? 'property' : 'properties'} on EstateNav and would like to receive the pricing sheets and schedule a site visit.`,
+    `Hi EstateNav, I have shortlisted ${count} ${count === 1 ? 'project' : 'projects'} on EstateNav and would like to receive the pricing sheets and schedule a site visit.`,
   );
 
   return (
@@ -32,7 +32,7 @@ export function ShortlistCartBar() {
             <Heart className="h-4 w-4 fill-current" aria-hidden="true" />
           </span>
           <span className="text-xs font-semibold text-ink group-hover:text-accent-ink sm:text-sm">
-            <strong className="font-bold text-accent-ink">{count}</strong> {count === 1 ? 'home' : 'homes'} in your wishlist
+            <strong className="font-bold text-accent-ink">{count}</strong> {count === 1 ? 'project' : 'projects'} in your wishlist
           </span>
         </Link>
 

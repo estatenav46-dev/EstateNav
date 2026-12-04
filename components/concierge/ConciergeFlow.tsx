@@ -364,7 +364,7 @@ export function ConciergeCard({ variant, consent, advisorName, catalogue, onClos
                       </span>
                       <span className="min-w-0">
                         <span className="block text-sm font-semibold">{r.label}</span>
-                        <span className="block truncate text-xs text-ink-muted">{n} {n === 1 ? 'home' : 'homes'} · {r.hint}</span>
+                        <span className="block truncate text-xs text-ink-muted">{n} {n === 1 ? 'project' : 'projects'} · {r.hint}</span>
                       </span>
                     </Tile>
                   );

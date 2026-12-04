@@ -20,7 +20,7 @@ import {
   SORT_OPTIONS,
   type ListingState,
 } from '@/lib/listingFilters';
-import { bhkLabel, LENS_LABEL, SEGMENT_NOUN } from '@/lib/property';
+import { bhkLabel, LENS_LABEL, SEGMENT_NOUN, SEGMENT_WANT } from '@/lib/property';
 import { liveZones, comingSoonZones, zoneById, zoneOfCorridor, type Zone } from '@/lib/regions';
 import { SALE_BUDGET_CHOICES, TYPE_CHIPS } from '@/lib/categories';
 import { budgetSummary } from '@/components/search/BudgetRange';
@@ -322,7 +322,7 @@ export default function PropertyResults({ properties, corridors, snapshots, cost
     const m = park ? parkMatch(p, park) : null;
     return m && park ? parkLabel(m, park) : undefined;
   };
-  const askText = `Hi EstateNav, I'm looking for ${state.seg ? SEGMENT_NOUN[state.seg][1] : 'property'} ${park ? `near ${park.name}` : `in ${title}`} on EstateNav and couldn't find a match. Do you have anything coming up there?`;
+  const askText = `Hi EstateNav, I'm looking for ${state.seg ? SEGMENT_WANT[state.seg] : 'property'} ${park ? `near ${park.name}` : `in ${title}`} on EstateNav and couldn't find a match. Do you have anything coming up there?`;
 
   return (
     <main id="main" className="mx-auto flex max-w-container">

@@ -40,7 +40,7 @@ export function TechParkTiles({ properties, whatsapp }: { properties: Property[]
                   )}
                   <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
                   <span className="absolute bottom-2 left-2 inline-flex items-center gap-1.5 rounded-full bg-black/45 px-2 py-0.5 text-[10px] font-semibold text-white ring-1 ring-white/20 backdrop-blur-sm sm:text-[11px]">
-                    {count} {count === 1 ? 'home' : 'homes'} within {DEFAULT_RADIUS} km
+                    {count} {count === 1 ? 'project' : 'projects'} within {DEFAULT_RADIUS} km
                   </span>
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col px-1 pt-2.5 sm:pt-3">

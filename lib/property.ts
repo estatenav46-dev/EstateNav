@@ -2,12 +2,15 @@ import type { Configuration, EnquiryIntent, Lens, Property, SearchSegment, UnitK
 import { formatINR, formatINRRange, formatSqftRange } from './price';
 
 export const SEGMENT_LABEL: Record<SearchSegment, string> = { residential: 'Residential', plot: 'Plots', commercial: 'Commercial', rent: 'Rent' };
+// What a result count counts: each listing is a project (rentals are single homes or offices).
 export const SEGMENT_NOUN: Record<SearchSegment, [string, string]> = {
-  residential: ['home', 'homes'],
-  plot: ['plot', 'plots'],
-  commercial: ['workspace', 'workspaces'],
+  residential: ['project', 'projects'],
+  plot: ['plot project', 'plot projects'],
+  commercial: ['commercial project', 'commercial projects'],
   rent: ['rental', 'rentals'],
 };
+/** What a visitor is looking for, in words (WhatsApp messages). */
+export const SEGMENT_WANT: Record<SearchSegment, string> = { residential: 'homes', plot: 'plots', commercial: 'workspaces', rent: 'rentals' };
 
 export const LENS_LABEL: Record<Lens, string> = {
   'first-home': 'First home',
