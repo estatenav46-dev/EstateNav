@@ -27,6 +27,7 @@ import { VerificationLedger } from '@/components/property/VerificationLedger';
 import { CommuteRadar } from '@/components/property/CommuteRadar';
 import { ChargesTable, PaymentPlan } from '@/components/property/CostBreakdown';
 import { Reveal, Words } from '@/components/Reveal';
+import { ShowMore } from '@/components/property/ShowMore';
 
 /** One chapter of the project page: a hairline above, a serif title, then its content. */
 function Section({ id, title, children, aside }: { id: string; title: string; children: React.ReactNode; aside?: React.ReactNode }) {
@@ -42,6 +43,13 @@ function Section({ id, title, children, aside }: { id: string; title: string; ch
     </section>
   );
 }
+
+// How much of each long list shows before "Show all".
+const AMENITY_GROUPS_SHOWN = 4;
+const AMENITIES_PER_GROUP = 4;
+const SPECS_SHOWN = 6;
+const NEARBY_PER_GROUP = 3;
+const extra = (hide: boolean) => (hide ? { 'data-extra': '' } : {});
 
 const monthYear = (iso: string | null | undefined) => {
   if (!iso) return null;
@@ -89,7 +97,9 @@ export default function PropertyDetail({ property, developer, corridors, hubs, s
   const offer = activeOffer(property);
   const amenityGroups = groupAmenities(property.amenities);
   const plansCount = property.media.floorPlans.length + (property.media.masterPlan ? 1 : 0);
+  const amenitiesHidden = amenityGroups.reduce((n, g, gi) => n + (gi < AMENITY_GROUPS_SHOWN ? Math.max(0, g.items.length - AMENITIES_PER_GROUP) : g.items.length), 0);
   const nearbyGroups = NEARBY_GROUPS.map((g) => ({ ...g, items: property.nearby.filter((n) => g.categories.includes(n.category)) })).filter((g) => g.items.length);
+  const nearbyHidden = nearbyGroups.reduce((n, g) => n + Math.max(0, g.items.length - NEARBY_PER_GROUP), 0);
   const commuteHubs = hubs.filter((h) => property.commute.some((c) => c.hubId === h.id));
   const extraGroups = Array.from(new Set(property.extraDetails.map((x) => x.group || 'More details'))).map((group) => ({ group, items: property.extraDetails.filter((x) => (x.group || 'More details') === group) }));
   const hasVerification = Boolean(property.rera.number || property.approvals.khata || property.approvals.planAuthority || property.approvals.titleCheck || property.bankApprovals.length);
@@ -277,13 +287,14 @@ export default function PropertyDetail({ property, developer, corridors, hubs, s
 
         {amenityGroups.length > 0 && (
           <Section id="amenities" title="Amenities">
+            <ShowMore hidden={amenitiesHidden}>
             <div className={`grid gap-x-8 gap-y-6 ${amenityGroups.length > 1 ? 'sm:grid-cols-2' : ''}`}>
-              {amenityGroups.map((g) => (
-                <div key={g.id}>
+              {amenityGroups.map((g, gi) => (
+                <div key={g.id} {...extra(gi >= AMENITY_GROUPS_SHOWN)}>
                   <h3 className="text-2xs font-semibold uppercase tracking-[0.12em] text-ink-muted">{g.label}</h3>
                   <ul className="mt-2.5 flex flex-wrap gap-1.5">
-                    {g.items.map((a) => (
-                      <li key={a} className="rounded-full border border-line bg-surface px-3 py-1 text-[13px]">
+                    {g.items.map((a, i) => (
+                      <li key={a} {...extra(i >= AMENITIES_PER_GROUP)} className="rounded-full border border-line bg-surface px-3 py-1 text-[13px]">
                         {a}
                       </li>
                     ))}
@@ -291,19 +302,22 @@ export default function PropertyDetail({ property, developer, corridors, hubs, s
                 </div>
               ))}
             </div>
+            </ShowMore>
           </Section>
         )}
 
         {property.specifications.length > 0 && (
           <Section id="specifications" title="Specifications">
+            <ShowMore hidden={property.specifications.length - SPECS_SHOWN}>
             <dl className="divide-y divide-line border-y border-line">
-              {property.specifications.map((spec) => (
-                <div key={spec.id} className="grid gap-0.5 py-3 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-4">
+              {property.specifications.map((spec, i) => (
+                <div key={spec.id} {...extra(i >= SPECS_SHOWN)} className="grid gap-0.5 py-3 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-4">
                   <dt className="text-sm font-semibold">{spec.category}</dt>
                   <dd className="text-sm leading-relaxed text-ink-muted">{spec.detail}</dd>
                 </div>
               ))}
             </dl>
+            </ShowMore>
             <p className="mt-2 text-2xs text-ink-muted">As per the developer&apos;s brochure; specifications can change. Confirm with the agreement of sale.</p>
           </Section>
         )}
@@ -326,13 +340,14 @@ export default function PropertyDetail({ property, developer, corridors, hubs, s
             </a>
           </div>
           {nearbyGroups.length > 0 ? (
+            <ShowMore hidden={nearbyHidden}>
             <div className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-[repeat(auto-fit,minmax(15rem,1fr))]">
               {nearbyGroups.map((g) => (
                 <div key={g.id}>
                   <h3 className="text-2xs font-semibold uppercase tracking-[0.12em] text-ink-muted">{g.label}</h3>
                   <ul className="mt-2 divide-y divide-line border-y border-line">
-                    {g.items.map((n) => (
-                      <li key={n.id} className="flex items-center justify-between gap-3 py-2 text-sm">
+                    {g.items.map((n, i) => (
+                      <li key={n.id} {...extra(i >= NEARBY_PER_GROUP)} className="flex items-center justify-between gap-3 py-2 text-sm">
                         <span className="min-w-0">
                           <span className="block truncate">{n.name}</span>
                           <span className="text-xs text-ink-muted">{NEARBY_CATEGORY_LABEL[n.category]}</span>
@@ -349,6 +364,7 @@ export default function PropertyDetail({ property, developer, corridors, hubs, s
               ))}
               <p className="col-span-full text-2xs text-ink-muted">Approximate distances and drive times by road; they vary with route and traffic.</p>
             </div>
+            </ShowMore>
           ) : (
             <p className="mt-3 text-sm text-ink-muted">Ask the advisor for schools, hospitals, metro and office commutes near {property.locality}.</p>
           )}

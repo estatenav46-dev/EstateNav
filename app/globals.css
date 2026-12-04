@@ -538,3 +538,6 @@ html { scroll-behavior: smooth; }
   .launch-ping, .launch-badge { animation: none; }
   .launch-shine { animation: none; background: none; color: rgb(var(--on-forest) / 0.88); }
 }
+
+/* Property page lists: items past the first few stay hidden until "Show all" (components/property/ShowMore.tsx). */
+[data-collapsed='true'] [data-extra] { display: none; }
