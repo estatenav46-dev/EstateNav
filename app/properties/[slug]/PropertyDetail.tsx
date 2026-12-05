@@ -49,7 +49,7 @@ const AMENITY_GROUPS_SHOWN = 4;
 const AMENITIES_PER_GROUP = 4;
 const SPECS_SHOWN = 6;
 // Rows per nearby column (Transit, Work…); each column has its own "Show more".
-const NEARBY_PER_GROUP = 4;
+const NEARBY_PER_GROUP = 2;
 const extra = (hide: boolean) => (hide ? { 'data-extra': '' } : {});
 
 const monthYear = (iso: string | null | undefined) => {

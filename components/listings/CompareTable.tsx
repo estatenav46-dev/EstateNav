@@ -3,7 +3,27 @@ import { ArrowUpRight } from 'lucide-react';
 import type { Property } from '@/lib/data/types';
 import { priceLabel, rateLabel, sizeLabel } from '@/lib/property';
 
-type Row = { label: string; values: string[] };
+/** links: a "Verify" link per column. registration: values are IDs, so they are never marked as differing. */
+export type Row = { label: string; values: string[]; links?: (string | null)[]; registration?: boolean };
+
+/** One table cell: plain text, or a K-RERA number with its Verify link. */
+export function CompareValue({ row, i }: { row: Row; i: number }) {
+  const value = row.values[i];
+  if (!row.registration) return <>{value}</>;
+  const link = row.links?.[i];
+  return (
+    <span className="flex flex-col items-start gap-1">
+      <span className="break-all font-mono text-xs">{value}</span>
+      {link && (
+        <a href={link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 text-xs font-semibold text-accent-ink hover:underline">
+          Verify on K-RERA <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+        </a>
+      )}
+    </span>
+  );
+}
+
+export const rowDiffers = (row: Row) => !row.registration && new Set(row.values).size > 1;
 
 // Main home types only: "Studio, 1, 2, 3 BHK" rather than every unit variant and size
 // (2.5 BHK counts as 2 BHK, 4.5 as 4).
@@ -31,7 +51,7 @@ function nearest(p: Property, categories: readonly string[]): string {
   return how ? `${best.name} · ${how}` : best.name;
 }
 
-// Seven rows, the ones buyers weigh first: price, rate, home types, possession and what is close by.
+// The rows buyers weigh first: price, rate, home types, possession, K-RERA registration and what is close by.
 // Full specifications, approvals and amenities stay on each project's own page.
 export function compareRows(properties: Property[]): Row[] {
   const homes = properties.every((p) => p.segment === 'residential');
@@ -42,6 +62,12 @@ export function compareRows(properties: Property[]): Row[] {
       ? { label: 'Home types', values: properties.map(homeTypes) }
       : { label: 'Sizes', values: properties.map((p) => sizeLabel(p) ?? 'Ask advisor') },
     { label: 'Possession', values: properties.map((p) => p.possession.label) },
+    {
+      label: 'K-RERA',
+      values: properties.map((p) => p.rera.number ?? 'Details on request'),
+      links: properties.map((p) => (p.rera.number ? p.rera.verifyUrl : null)),
+      registration: true,
+    },
     ...NEARBY_ROWS.map((r) => ({ label: r.label, values: properties.map((p) => nearest(p, r.categories)) })),
   ];
 }
@@ -70,7 +96,7 @@ export function CompareTable({ properties }: { properties: Property[] }) {
         </thead>
         <tbody>
           {rows.map((row) => {
-            const differs = new Set(row.values).size > 1;
+            const differs = rowDiffers(row);
             return (
               <tr key={row.label}>
                 <th scope="row" className="border-b border-line py-3 pr-3 text-left align-top font-normal text-ink-muted">
@@ -80,9 +106,9 @@ export function CompareTable({ properties }: { properties: Property[] }) {
                     {differs && <span className="sr-only">(differs)</span>}
                   </span>
                 </th>
-                {row.values.map((value, i) => (
+                {row.values.map((_, i) => (
                   <td key={i} className={`border-b border-line px-3 py-3 align-top ${differs ? 'bg-accent-soft/40' : ''}`}>
-                    {value}
+                    <CompareValue row={row} i={i} />
                   </td>
                 ))}
               </tr>

@@ -6,7 +6,7 @@ import { Select } from '@/components/ui/Select';
 import type { Property } from '@/lib/data/types';
 import { formatINR } from '@/lib/price';
 import { possessionMonths } from '@/lib/property';
-import { compareRows } from '@/components/listings/CompareTable';
+import { CompareValue, compareRows, rowDiffers } from '@/components/listings/CompareTable';
 
 // Automatic side-by-side: this project against its closest matches. Visitors can swap any
 // compared column for another similar listing.
@@ -92,16 +92,16 @@ export function AutoCompare({ base, suggested, pool }: { base: Property; suggest
           <tbody>
             {rows
               .map((row) => {
-                const differs = new Set(row.values).size > 1;
+                const differs = rowDiffers(row);
                 return (
                   <tr key={row.label}>
                     <th scope="row" className="border-b border-line p-4 text-left align-top text-xs font-medium text-ink-muted">
                       {row.label === 'Price' ? 'Price*' : row.label}
                       {differs && <span className="sr-only"> (differs)</span>}
                     </th>
-                    {row.values.map((value, i) => (
+                    {row.values.map((_, i) => (
                       <td key={i} className={`border-b border-l border-line p-4 align-top ${differs ? 'bg-accent-soft/30' : ''} ${i === 0 ? 'font-medium' : ''}`}>
-                        {value}
+                        <CompareValue row={row} i={i} />
                       </td>
                     ))}
                   </tr>
