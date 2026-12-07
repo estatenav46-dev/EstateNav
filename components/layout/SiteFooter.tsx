@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowUpRight, MessageCircle, Phone, ShieldCheck } from 'lucide-react';
+import { ArrowUpRight, Facebook, Instagram, Linkedin, MessageCircle, Phone, ShieldCheck, Youtube } from 'lucide-react';
 import type { Corridor, SiteSettings } from '@/lib/data/types';
 import { whatsAppLink } from '@/lib/contact';
 import { ZONES } from '@/lib/regions';
@@ -15,6 +15,23 @@ const TYPES = [
   { label: 'Offices', page: '/bangalore/offices', href: '/properties?seg=commercial' },
   { label: 'New launches', page: '/bangalore/new-launch-projects', href: '/properties?status=pre-launch,new-launch' },
   { label: 'Ready to move', page: '/bangalore/ready-to-move-flats', href: '/properties?pos=ready' },
+];
+
+// X's mark isn't in lucide, so it is drawn here.
+function XLogo({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" />
+    </svg>
+  );
+}
+
+const SOCIALS = [
+  { label: 'Instagram', href: 'https://www.instagram.com/estatenav/', Icon: Instagram, size: 'h-[18px] w-[18px]' },
+  { label: 'YouTube', href: 'https://www.youtube.com/@EstateNav', Icon: Youtube, size: 'h-[18px] w-[18px]' },
+  { label: 'Facebook', href: 'https://www.facebook.com/profile.php?id=61596448070367', Icon: Facebook, size: 'h-[18px] w-[18px]' },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/company/144123311/', Icon: Linkedin, size: 'h-[18px] w-[18px]' },
+  { label: 'X', href: 'https://x.com/EstateNAV', Icon: XLogo, size: 'h-[15px] w-[15px]' },
 ];
 
 export type FooterSearch = { label: string; path: string };
@@ -53,6 +70,22 @@ export function SiteFooter({ settings, corridors, pages = [], searches = [] }: {
                 <MessageCircle className="h-4 w-4 text-brass" aria-hidden="true" /> Connect with dedicated area advisor
               </a>
             </div>
+            <ul aria-label="EstateNav on social media" className="flex flex-wrap gap-2.5 pt-1">
+              {SOCIALS.map(({ label, href, Icon, size }) => (
+                <li key={label}>
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`EstateNav on ${label}`}
+                    title={label}
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[rgb(var(--on-night)/0.75)] ring-1 ring-[rgb(var(--on-night)/0.18)] transition-[color,background-color,transform,box-shadow] hover:-translate-y-px hover:bg-brass/10 hover:text-brass hover:ring-brass/50"
+                  >
+                    <Icon className={size} />
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
 
           <nav aria-label="Regions">
