@@ -70,7 +70,7 @@ export const configurationSchema = z.object({
   carParks: z.number().int().nonnegative().nullable().optional(),
   facing: z.string().max(80).nullable().optional(),
   /** Tower, block, wing or series the unit belongs to. */
-  tower: z.string().max(80).nullable().optional(),
+  tower: z.string().max(300).nullable().optional(),
   unitCount: z.number().int().positive().nullable().optional(),
 });
 
