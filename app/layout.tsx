@@ -30,6 +30,7 @@ import { MobileDock } from '@/components/layout/MobileDock';
 import { CompareTray } from '@/components/listings/CompareTray';
 import { ContactSync } from '@/components/contact/ContactSync';
 import { WhatsAppFloat } from '@/components/contact/WhatsAppFloat';
+import { Assistant } from '@/components/assistant/Assistant';
 import { getCorridors, getDataVersion, getListingCards, getSettings } from '@/lib/data/cached';
 import { LiveRefresh } from '@/components/layout/LiveRefresh';
 import { SITE_URL } from '@/lib/site';
@@ -134,6 +135,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </HideOnAdmin>
             <CompareTray />
             <WhatsAppFloat agentName={settings.agent.name} />
+            <Assistant />
             <MobileDock settings={settings} consent={consent} />
             <AuthModal />
             <WishlistSync />

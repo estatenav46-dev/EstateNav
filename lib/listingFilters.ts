@@ -206,9 +206,11 @@ export function matchesListing(property: Property, s: ListingState): boolean {
 export function sortListings(properties: Property[], sort: ListingSort): Property[] {
   const list = [...properties];
   const byRank = (a: Property, b: Property) => Number(b.featured) - Number(a.featured) || a.featuredRank - b.featuredRank;
+  // Price on request (stored as ₹1) has no price to sort by: it goes after the priced listings.
+  const unpriced = (p: Property) => Number(p.priceOnRequest || p.priceMin <= 1);
   list.sort((a, b) => {
-    if (sort === 'price-asc') return a.priceMin - b.priceMin || byRank(a, b);
-    if (sort === 'price-desc') return b.priceMin - a.priceMin || byRank(a, b);
+    if (sort === 'price-asc') return unpriced(a) - unpriced(b) || a.priceMin - b.priceMin || byRank(a, b);
+    if (sort === 'price-desc') return unpriced(a) - unpriced(b) || b.priceMin - a.priceMin || byRank(a, b);
     if (sort === 'possession') return possessionMonths(a) - possessionMonths(b) || byRank(a, b);
     if (sort === 'newest') return (b.publishedAt ?? '').localeCompare(a.publishedAt ?? '') || byRank(a, b);
     return byRank(a, b);
