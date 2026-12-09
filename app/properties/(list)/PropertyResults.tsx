@@ -93,7 +93,7 @@ function Thumb({ property, label }: { property?: Property; label: string }) {
 
 function Rail({ items, back, label, tools }: { items: RailItem[]; back?: { label: string; onSelect: () => void }; label: string; tools?: React.ReactNode }) {
   return (
-    <nav aria-label={label} className="no-scrollbar sticky top-[60px] h-[calc(100dvh-60px)] w-[88px] shrink-0 overflow-y-auto overscroll-contain border-r border-line pb-24 sm:w-[220px] lg:w-[260px] md:pb-6">
+    <nav aria-label={label} className="no-scrollbar sticky top-[60px] hidden sm:block h-[calc(100dvh-60px)] w-[88px] shrink-0 overflow-y-auto overscroll-contain border-r border-line pb-24 sm:w-[220px] lg:w-[260px] md:pb-6">
       <p className="hidden px-4 pb-1 pt-5 text-2xs font-semibold uppercase tracking-[0.14em] text-ink-muted sm:block">{label}</p>
       {back && (
         <button type="button" onClick={back.onSelect} className="flex min-h-[48px] w-full items-center justify-center gap-1.5 px-2 text-xs font-semibold text-accent-ink hover:text-ink sm:justify-start sm:px-4 sm:text-sm">
@@ -123,6 +123,29 @@ function Rail({ items, back, label, tools }: { items: RailItem[]; back?: { label
         ))}
       </ul>
       {tools && <div className="mx-4 hidden border-t border-line pb-4 pt-5 lg:block">{tools}</div>}
+    </nav>
+  );
+}
+
+// Phones: the same regions/areas as a row that scrolls sideways, so the listings get the full width.
+function RegionStrip({ items, label }: { items: RailItem[]; label: string }) {
+  return (
+    <nav aria-label={label} className="no-scrollbar -mx-3 mb-3 flex gap-2 overflow-x-auto px-3 pb-1 sm:hidden">
+      {items.map((item) => (
+        <button
+          key={item.key}
+          type="button"
+          onClick={item.onSelect}
+          aria-current={item.active ? 'true' : undefined}
+          className={`flex min-h-[48px] shrink-0 items-center gap-2 rounded-full py-1 pl-1 pr-3.5 text-sm transition-colors [&>span:first-child]:h-9 [&>span:first-child]:w-9 [&>span:first-child]:rounded-full ${
+            item.active ? 'bg-ink font-semibold text-bg' : 'border border-line bg-surface text-ink'
+          }`}
+        >
+          {item.visual}
+          <span className="whitespace-nowrap">{item.label}</span>
+          <span className={`tabular text-xs ${item.active ? 'text-bg/70' : 'text-ink-muted'}`}>{item.count}</span>
+        </button>
+      ))}
     </nav>
   );
 }
@@ -372,6 +395,7 @@ export default function PropertyResults({ properties, corridors, snapshots, cost
 
       <div ref={top} className="min-w-0 flex-1 scroll-mt-[60px] px-3 pb-28 pt-4 sm:px-5 sm:pt-6 lg:px-8 md:pb-20">
         {/* Headline on the left; on wide screens what's around the place fills the right. */}
+        <RegionStrip items={railItems} label={zone ? `Areas in ${zone.name}` : 'Regions'} />
         <div className="lg:flex lg:items-start lg:gap-8">
         <div className="min-w-0 flex-1">
         <div className="hidden sm:block">
@@ -462,10 +486,10 @@ export default function PropertyResults({ properties, corridors, snapshots, cost
               display={
                 <span className="flex items-center justify-center gap-2">
                   <Building2 className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                  <span className="hidden sm:inline">{park ? park.short : 'Near tech park'}</span>
+                  <span className="hidden xl:inline">{park ? park.short : 'Near tech park'}</span>
                 </span>
               }
-              className={`h-12 w-12 shrink-0 justify-center rounded-full border text-sm font-semibold sm:h-10 sm:w-auto sm:px-4 ${park ? 'border-ink bg-ink text-bg' : 'border-line bg-surface text-ink hover:border-ink/40'}`}
+              className={`h-12 w-12 shrink-0 justify-center rounded-full border text-sm font-semibold sm:h-10 sm:w-10 xl:w-auto xl:px-4 ${park ? 'border-ink bg-ink text-bg' : 'border-line bg-surface text-ink hover:border-ink/40'}`}
             />
             <Select
               label="Sort by"
@@ -478,10 +502,10 @@ export default function PropertyResults({ properties, corridors, snapshots, cost
               display={
                 <span className="flex items-center justify-center gap-2">
                   <ArrowDownUp className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
-                  <span className="hidden sm:inline">{state.sort === 'relevance' ? 'Featured first' : SORT_OPTIONS.find((o) => o.value === state.sort)?.label}</span>
+                  <span className="hidden xl:inline">{state.sort === 'relevance' ? 'Featured first' : SORT_OPTIONS.find((o) => o.value === state.sort)?.label}</span>
                 </span>
               }
-              className={`h-12 w-12 shrink-0 justify-center rounded-full border text-sm font-semibold sm:h-10 sm:w-auto sm:px-4 ${state.sort !== 'relevance' ? 'border-ink bg-ink text-bg' : 'border-line bg-surface text-ink hover:border-ink/40'}`}
+              className={`h-12 w-12 shrink-0 justify-center rounded-full border text-sm font-semibold sm:h-10 sm:w-10 xl:w-auto xl:px-4 ${state.sort !== 'relevance' ? 'border-ink bg-ink text-bg' : 'border-line bg-surface text-ink hover:border-ink/40'}`}
             />
             <button
               type="button"
@@ -592,14 +616,14 @@ export default function PropertyResults({ properties, corridors, snapshots, cost
               </a>
             </div>
           ) : (
-            <ul data-testid="results" key={`${state.zone}|${state.corridors.join()}|${state.loc}|${state.seg}`} className="stagger grid grid-cols-2 gap-2.5 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
+            <ul data-testid="results" key={`${state.zone}|${state.corridors.join()}|${state.loc}|${state.seg}`} className="stagger grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
               {shown.map((p, i) => (
-                <li key={p.id} style={{ '--i': Math.min(i, 8) } as React.CSSProperties} className={results.length === 1 ? 'col-span-2 sm:col-span-1' : undefined}>
+                <li key={p.id} style={{ '--i': Math.min(i, 8) } as React.CSSProperties}>
                   <ExploreCard property={p} priority={i < 2} commute={park ? cardReason(p) : undefined} />
                 </li>
               ))}
               {results.length <= 2 && (
-                <li className={results.length === 1 ? 'col-span-2 sm:col-span-1 lg:col-span-2 xl:col-span-3' : 'col-span-2 lg:col-span-1 xl:col-span-2'}>
+                <li className={results.length === 1 ? 'lg:col-span-2 xl:col-span-3' : 'sm:col-span-2 lg:col-span-1 xl:col-span-2'}>
                   <div className="flex h-full flex-col justify-center rounded-card border border-dashed border-line-strong bg-surface/60 p-6 sm:p-8">
                     <p className="sheet-label">Only {results.length} {results.length === 1 ? one : many} here</p>
                     <h2 className="mt-2 font-serif text-[1.6rem] leading-tight">Want more options?</h2>

@@ -86,7 +86,7 @@ export function ExploreCard({ property, priority = false, reasons, sizes, commut
           quality={65}
           placeholder={cover.blurDataURL ? 'blur' : 'empty'}
           blurDataURL={cover.blurDataURL}
-          sizes={sizes ?? '(min-width: 1536px) 22vw, (min-width: 1024px) 28vw, (min-width: 640px) 44vw, 80vw'}
+          sizes={sizes ?? '(min-width: 1536px) 22vw, (min-width: 1024px) 28vw, (min-width: 640px) 44vw, 96vw'}
           className="lift-photo object-cover"
         />
         <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/15" />
