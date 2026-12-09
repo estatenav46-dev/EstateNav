@@ -5,6 +5,7 @@ import type { Corridor, SiteSettings } from '@/lib/data/types';
 import { whatsAppLink } from '@/lib/contact';
 import { ZONES } from '@/lib/regions';
 import { CookieSettingsLink } from '@/components/privacy/CookieSettingsLink';
+import { XLogo } from '@/components/ui/XLogo';
 import { BackToTop, FooterCta } from './FooterBits';
 
 // Each link goes to its search page (/bangalore/…) when that page exists, else to the explore filter.
@@ -16,15 +17,6 @@ const TYPES = [
   { label: 'New launches', page: '/bangalore/new-launch-projects', href: '/properties?status=pre-launch,new-launch' },
   { label: 'Ready to move', page: '/bangalore/ready-to-move-flats', href: '/properties?pos=ready' },
 ];
-
-// X's mark isn't in lucide, so it is drawn here.
-function XLogo({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-      <path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" />
-    </svg>
-  );
-}
 
 const SOCIALS = [
   { label: 'Instagram', href: 'https://www.instagram.com/estatenav/', Icon: Instagram, size: 'h-[18px] w-[18px]' },

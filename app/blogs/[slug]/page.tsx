@@ -3,11 +3,12 @@ import { publicAuthor } from '@/lib/blog';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowRight, CalendarDays, Clock, MessageCircle, Share2 } from 'lucide-react';
+import { ArrowRight, CalendarDays, Clock, MessageCircle } from 'lucide-react';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { JsonLd } from '@/components/ui/JsonLd';
 import { ArticleBody, articleHeadings } from '@/components/blog/ArticleBody';
 import { BlogCard } from '@/components/blog/BlogCard';
+import { ShareBar } from '@/components/blog/ShareBar';
 import { ExploreCard } from '@/components/explore/ExploreCard';
 import { getListingCards, getPublishedBlogs, getSettings } from '@/lib/data/cached';
 import { blogDate, coverRatio, suggestedPosts } from '@/lib/blog';
@@ -127,9 +128,7 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
                 </li>
               ))}
             </ul>
-            <a href={`https://wa.me/?text=${encodeURIComponent(`${post.title} — ${url}`)}`} target="_blank" rel="noopener noreferrer" className="btn-secondary min-h-[40px] text-sm">
-              <Share2 className="h-4 w-4 text-accent-ink" aria-hidden="true" /> Share on WhatsApp
-            </a>
+            <ShareBar title={post.title} url={url} />
           </div>
 
           {related.length > 0 && (
