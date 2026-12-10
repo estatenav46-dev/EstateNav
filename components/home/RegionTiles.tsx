@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, ArrowUp, MessageCircle } from 'lucide-react';
 import type { Property } from '@/lib/data/types';
@@ -8,6 +7,7 @@ import { formatINR } from '@/lib/price';
 import { whatsAppLink } from '@/lib/contact';
 import { Reveal } from '@/components/Reveal';
 import { SectionHeading } from './SectionHeading';
+import { FramedImage } from '@/components/ui/FramedImage';
 
 function Direction({ zone }: { zone: Zone }) {
   return (
@@ -58,7 +58,7 @@ export function RegionTiles({ properties, advisorName, whatsapp }: { properties:
             >
               <span className="relative block aspect-[16/9] overflow-hidden rounded-[12px] bg-forest">
                 {list[0]?.media.cover && (
-                  <Image src={list[0].media.cover.url} alt="" fill sizes="(min-width: 1024px) 22vw, (min-width: 640px) 30vw, 46vw" quality={55} className="lift-photo object-cover" />
+                  <FramedImage src={list[0].media.cover.url} alt="" sizes="(min-width: 1024px) 22vw, (min-width: 640px) 30vw, 46vw" quality={55} className="lift-photo object-cover" />
                 )}
                 <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
                 <span className="absolute bottom-2 left-2 rounded-full bg-black/45 px-2 py-0.5 text-[10px] font-semibold text-white ring-1 ring-white/20 backdrop-blur-sm sm:text-[11px]">

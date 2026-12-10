@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { FramedImage } from '@/components/ui/FramedImage';
 import { useRef, type CSSProperties } from 'react';
 import { ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play, ShieldCheck } from 'lucide-react';
 import type { Property } from '@/lib/data/types';
@@ -101,16 +102,16 @@ export function HeroShowcase({ all, slides, index, dir, segLabel, duration, time
                   rel="noopener noreferrer"
                   className="group relative isolate flex h-full flex-col justify-end overflow-hidden rounded-card bg-forest p-4 text-white shadow-[0_24px_50px_-34px_rgb(var(--shadow)/0.8)] sm:p-5"
                 >
-                  <Image
+                  <FramedImage
+                    frameClassName="-z-10"
                     src={p.media.cover.url}
                     alt={p.media.cover.alt}
-                    fill
                     priority={k === 0 && p.id === firstId}
                     quality={65}
                     placeholder={p.media.cover.blurDataURL ? 'blur' : 'empty'}
                     blurDataURL={p.media.cover.blurDataURL}
                     sizes={SIZES}
-                    className="-z-10 object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                   />
                   <span aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(0_0_0/0.3)_0%,transparent_22%,transparent_45%,rgb(0_0_0/0.55)_70%,rgb(0_0_0/0.85)_100%)]" />
 
@@ -147,7 +148,7 @@ export function HeroShowcase({ all, slides, index, dir, segLabel, duration, time
         </ul>
         {next.map((p) => (
           <span key={p.id} aria-hidden="true" className="pointer-events-none invisible absolute h-px w-px overflow-hidden">
-            <Image src={p.media.cover.url} alt="" fill loading="eager" quality={65} sizes={SIZES} />
+            <Image src={p.media.cover.url} alt="" fill loading="eager" quality={65} sizes={SIZES} crossOrigin="anonymous" />
           </span>
         ))}
       </section>
