@@ -47,7 +47,7 @@ export function FramedImage({ src, onLoad, style, frameClassName = '', ...props 
 
   useEffect(() => {
     const el = frame.current;
-    if (!el) return;
+    if (!el || typeof ResizeObserver === 'undefined') return;
     const ro = new ResizeObserver(([entry]) => setSize({ w: entry.contentRect.width, h: entry.contentRect.height }));
     ro.observe(el);
     return () => ro.disconnect();

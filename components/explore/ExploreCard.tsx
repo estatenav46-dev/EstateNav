@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import Image from 'next/image';
+import { FramedImage } from '@/components/ui/FramedImage';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowUpRight, BadgePercent, Briefcase, GitCompareArrows, Heart, Images, MapPin, Sparkles } from 'lucide-react';
@@ -78,10 +78,9 @@ export function ExploreCard({ property, priority = false, reasons, sizes, commut
   return (
     <article className="cq lift group relative flex h-full flex-col overflow-hidden rounded-card border border-line bg-surface">
       <div className="relative aspect-[4/3] overflow-hidden bg-surface-2">
-        <Image
+        <FramedImage
           src={cover.url}
           alt=""
-          fill
           priority={priority}
           quality={65}
           placeholder={cover.blurDataURL ? 'blur' : 'empty'}

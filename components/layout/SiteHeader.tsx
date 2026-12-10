@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { FramedImage } from '@/components/ui/FramedImage';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
@@ -62,7 +63,7 @@ function MegaMenu({ menu, onNavigate }: { menu: HeaderMenu; onNavigate: () => vo
           {menu.zones.map((z, i) => (
             <li key={z.id} style={{ '--i': i } as CSSProperties}>
               <Link href={`/properties?zone=${z.id}`} onClick={onNavigate} className="group relative flex h-[100px] overflow-hidden rounded-[14px] bg-forest text-white">
-                {z.cover && <Image src={z.cover} alt="" fill sizes="220px" quality={45} className="object-cover opacity-85 transition-[transform,opacity] duration-700 ease-out group-hover:scale-[1.03] group-hover:opacity-100" />}
+                {z.cover && <FramedImage src={z.cover} alt="" sizes="220px" quality={45} className="object-cover opacity-85 transition-[transform,opacity] duration-700 ease-out group-hover:scale-[1.03] group-hover:opacity-100" />}
                 <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/35 to-transparent" />
                 <span className="relative flex min-w-0 flex-1 flex-col justify-end p-3.5">
                   <span className="flex items-center gap-1.5 font-serif text-lg">
@@ -95,7 +96,7 @@ function MegaMenu({ menu, onNavigate }: { menu: HeaderMenu; onNavigate: () => vo
       </div>
       {menu.featured && (
         <a href={`/properties/${menu.featured.slug}`} target="_blank" rel="noopener noreferrer" onClick={onNavigate} className="group relative block min-h-[260px] overflow-hidden rounded-slide bg-forest text-white">
-          <Image src={menu.featured.cover} alt="" fill sizes="360px" quality={55} className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
+          <FramedImage src={menu.featured.cover} alt="" sizes="360px" quality={55} className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
           <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
           <span className="absolute left-4 top-4 rounded-full bg-black/40 px-2.5 py-1 text-[11px] font-semibold ring-1 ring-white/20">Featured project</span>
           <span className="absolute inset-x-0 bottom-0 p-5">
@@ -273,7 +274,7 @@ export function SiteHeader({ phone, phoneDisplay, whatsapp, menu }: HeaderProps)
               {menu.zones.map((z) => (
                 <li key={z.id}>
                   <Link href={`/properties?zone=${z.id}`} className="relative flex h-24 overflow-hidden rounded-[14px] bg-forest text-white">
-                    {z.cover && <Image src={z.cover} alt="" fill sizes="200px" quality={40} className="object-cover opacity-75" />}
+                    {z.cover && <FramedImage src={z.cover} alt="" sizes="200px" quality={40} className="object-cover opacity-75" />}
                     <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/75 to-black/10" />
                     <span className="relative mt-auto p-3">
                       <span className="block font-serif text-lg leading-tight">{z.short}</span>

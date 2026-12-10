@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import Image from 'next/image';
+import { FramedImage } from '@/components/ui/FramedImage';
 import { useState } from 'react';
 import { Images, LayoutGrid } from 'lucide-react';
 import type { ImageRef } from '@/lib/data/types';
@@ -35,7 +35,7 @@ export function GalleryMosaic({ images, title, plans = [] }: { images: ImageRef[
     <div className="min-w-0">
       <div className={`relative grid gap-2 sm:h-[clamp(18rem,34vw,32rem)] sm:gap-2.5 ${layout.grid}`}>
         <button type="button" onClick={() => show(0)} className={`group relative aspect-[4/3] overflow-hidden rounded-card bg-surface-2 sm:aspect-auto ${layout.main}`} aria-label={`Open photo 1 of ${images.length}`}>
-          <Image src={main.url} alt={main.alt} fill priority quality={70} sizes="(min-width: 640px) 50vw, 100vw" {...blur(main)} className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
+          <FramedImage src={main.url} alt={main.alt} priority quality={70} sizes="(min-width: 640px) 50vw, 100vw" {...blur(main)} className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
         </button>
         {thumbs.map((img, i) => (
           <button
@@ -45,7 +45,7 @@ export function GalleryMosaic({ images, title, plans = [] }: { images: ImageRef[
             className={`group relative hidden overflow-hidden rounded-card bg-surface-2 sm:block ${thumbs.length === 3 && i === 2 ? 'sm:col-span-2' : ''}`}
             aria-label={`Open photo ${i + 2} of ${images.length}`}
           >
-            <Image src={img.url} alt={img.alt} fill quality={55} sizes="25vw" {...blur(img)} className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
+            <FramedImage src={img.url} alt={img.alt} quality={55} sizes="25vw" {...blur(img)} className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
           </button>
         ))}
 
@@ -68,7 +68,7 @@ export function GalleryMosaic({ images, title, plans = [] }: { images: ImageRef[
           {rest.map((img, i) => (
             <li key={img.id} className="shrink-0">
               <button type="button" onClick={() => show(i + 1)} className="relative block h-16 w-24 overflow-hidden rounded-[10px] bg-surface-2" aria-label={`Open photo ${i + 2}`}>
-                <Image src={img.url} alt="" fill sizes="80px" quality={45} className="object-cover" />
+                <FramedImage src={img.url} alt="" sizes="80px" quality={45} className="object-cover" />
               </button>
             </li>
           ))}

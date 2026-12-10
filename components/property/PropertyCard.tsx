@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { FramedImage } from '@/components/ui/FramedImage';
 import Link from 'next/link';
 import { useState } from 'react';
 import { ArrowUpRight, CalendarDays, Columns3, Heart, MessageCircle } from 'lucide-react';
@@ -74,10 +75,9 @@ export function PropertyCard({ property, priority = false, variant = 'grid', siz
       onPointerEnter={(e) => e.pointerType === 'mouse' && second && swap === 'idle' && setSwap('loading')}
     >
       <div className={`relative shrink-0 overflow-hidden bg-surface-2 ${list ? 'aspect-[4/3] sm:aspect-auto sm:w-[38%]' : feature ? 'aspect-[4/3] lg:aspect-auto lg:min-h-[360px] lg:flex-1' : 'aspect-[4/3]'}`}>
-        <Image
+        <FramedImage
           src={cover.url}
           alt={cover.alt}
-          fill
           priority={priority}
           quality={60}
           placeholder={cover.blurDataURL ? 'blur' : 'empty'}

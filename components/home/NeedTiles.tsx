@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import { FramedImage } from '@/components/ui/FramedImage';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import type { Property } from '@/lib/data/types';
@@ -35,7 +35,7 @@ export function NeedTiles({ properties }: { properties: Property[] }) {
           <Reveal as="li" key={t.id} index={i} variant="zoom">
             <Link href={t.href} data-ripple className="lift group flex h-full items-center gap-4 rounded-card border border-line bg-surface p-2.5 pr-5">
               <span className="relative h-[5.5rem] w-[7.5rem] shrink-0 overflow-hidden rounded-[12px] bg-forest">
-                {t.cover && <Image src={t.cover.url} alt="" fill sizes="120px" quality={60} className="lift-photo object-cover" />}
+                {t.cover && <FramedImage src={t.cover.url} alt="" sizes="120px" quality={60} className="lift-photo object-cover" />}
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block font-serif text-[1.3rem] leading-tight">{t.label}</span>

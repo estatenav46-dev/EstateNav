@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { FramedImage } from '@/components/ui/FramedImage';
 import dynamic from 'next/dynamic';
 import { useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -71,18 +72,32 @@ export function MediaDock({ property }: { property: Property }) {
 
       <div className={`group relative aspect-[4/3] overflow-hidden rounded-[20px] lg:aspect-auto lg:h-[min(54vh,30rem)] ${tab.contain ? 'bg-white ring-1 ring-line' : 'bg-surface-2'}`}>
         <button type="button" onClick={() => setViewer(true)} className="absolute inset-0" aria-label={`Open ${tab.label.toLowerCase()} full screen`}>
+          {tab.contain ? (
           <Image
-            key={current.id}
-            src={current.url}
-            alt={current.alt}
-            fill
-            priority={tab.id === 'photos' && index === 0}
-            quality={72}
-            sizes="(min-width: 1024px) 45vw, 100vw"
-            placeholder={current.blurDataURL ? 'blur' : 'empty'}
-            blurDataURL={current.blurDataURL || undefined}
-            className={`animate-fade-up ${tab.contain ? 'object-contain p-3' : 'object-cover'}`}
-          />
+              key={current.id}
+              src={current.url}
+              alt={current.alt}
+              fill
+              priority={tab.id === 'photos' && index === 0}
+              quality={72}
+              sizes="(min-width: 1024px) 45vw, 100vw"
+              placeholder={current.blurDataURL ? 'blur' : 'empty'}
+              blurDataURL={current.blurDataURL || undefined}
+              className="animate-fade-up object-contain p-3"
+            />
+          ) : (
+          <FramedImage
+              key={current.id}
+              src={current.url}
+              alt={current.alt}
+              priority={tab.id === 'photos' && index === 0}
+              quality={72}
+              sizes="(min-width: 1024px) 45vw, 100vw"
+              placeholder={current.blurDataURL ? 'blur' : 'empty'}
+              blurDataURL={current.blurDataURL || undefined}
+              className="animate-fade-up object-cover"
+            />
+          )}
         </button>
         {many && (
           <>
