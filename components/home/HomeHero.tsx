@@ -4,9 +4,10 @@ import { useHomeCatalogue } from './HomeCatalogue';
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { ArrowRight, Check, IndianRupee, Ruler, Sparkles } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown, Sparkles } from 'lucide-react';
 import type { Corridor, Property } from '@/lib/data/types';
-import { applyListing, DEFAULT_LISTING_STATE, serializeListingState, sortListings, type ListingState } from '@/lib/listingFilters';
+import { applyListing, DEFAULT_LISTING_STATE, POSSESSION_OPTIONS, PURPOSES, serializeListingState, sortListings, type ListingState, type PossessionBucket } from '@/lib/listingFilters';
+import { liveZones } from '@/lib/regions';
 import { matchesSegment } from '@/lib/property';
 import { SALE_BUDGET_CHOICES } from '@/lib/categories';
 import { useReducedMotionPreference } from '@/lib/ui/hooks';
@@ -69,12 +70,30 @@ const SEGMENTS: Record<Seg, { tab: string; icon: NeedIconName; noun: [string, st
 };
 const SEG_IDS = Object.keys(SEGMENTS) as Seg[];
 
+// The extra filters under the search, and which tabs show them.
+type Extra = { bhk: string; zone: string; pos: PossessionBucket; purpose: string };
+const NO_EXTRA: Extra = { bhk: '', zone: '', pos: '', purpose: '' };
+const BHK_PICKS = [
+  { value: '1', label: '1 BHK' },
+  { value: '2', label: '2 BHK' },
+  { value: '3', label: '3 BHK' },
+  { value: '4', label: '4 BHK' },
+  { value: '5', label: '5+ BHK' },
+];
+const extraPatch = (e: Extra, seg: Seg): Partial<ListingState> => ({
+  bhk: seg === 'residential' && e.bhk ? [Number(e.bhk)] : [],
+  zone: e.zone,
+  possession: e.pos,
+  lens: seg !== 'commercial' && e.purpose ? [...(PURPOSES.find((p) => p.id === e.purpose)?.lenses ?? [])] : [],
+});
+
 export function HomeHero({ corridors }: { corridors: Corridor[] }) {
   const properties = useHomeCatalogue();
   const router = useRouter();
   const reduced = useReducedMotionPreference();
   const [seg, setSeg] = useState<Seg>('residential');
   const [choice, setChoice] = useState('any');
+  const [extra, setExtra] = useState<Extra>(NO_EXTRA);
   const [query, setQuery] = useState('');
   const [locked, setLocked] = useState(false);
   const [cursor, setCursor] = useState<Record<Seg, number>>({ residential: 0, plot: 0, commercial: 0 });
@@ -164,6 +183,7 @@ export function HomeHero({ corridors }: { corridors: Corridor[] }) {
     setDir(SEG_IDS.indexOf(next) > SEG_IDS.indexOf(seg) ? 1 : -1);
     setSeg(next);
     setChoice('any');
+    setExtra(NO_EXTRA);
     setTick((t) => t + 1);
     const url = new URL(window.location.href);
     if (next === 'residential') url.searchParams.delete('seg');
@@ -172,10 +192,33 @@ export function HomeHero({ corridors }: { corridors: Corridor[] }) {
   };
 
   const picked = copy.choices.find((c) => c.id === choice) ?? copy.choices[0];
-  const filters: ListingState = { ...DEFAULT_LISTING_STATE, seg, q: query.trim(), ...picked.patch };
+  const base: ListingState = { ...DEFAULT_LISTING_STATE, seg, q: query.trim() };
+  const filters: ListingState = { ...base, ...picked.patch, ...extraPatch(extra, seg) };
+  // Each option's count is the result with only that filter changed.
+  const countFor = (patch: Partial<ListingState>) => applyListing(properties, { ...filters, ...patch }).length;
+  const zones = useMemo(() => liveZones(properties), [properties]);
   const count = applyListing(properties, filters).length;
   const params = Object.fromEntries(new URLSearchParams(serializeListingState({ ...filters, q: '' })));
-  const options = copy.choices.map((c) => ({ value: c.id, label: c.label, count: applyListing(properties, { ...DEFAULT_LISTING_STATE, seg, q: query.trim(), ...c.patch }).length }));
+  const options = copy.choices.map((c) => ({ value: c.id, label: c.label, count: countFor({ ...copy.choices[0].patch, ...c.patch }) }));
+  const picker = (key: keyof Extra, label: string, anyLabel: string, list: { value: string; label: string; patch: Partial<ListingState> }[]) => {
+    const unset = extraPatch({ ...extra, [key]: '' }, seg);
+    const opts = list.map((o) => ({ value: o.value, label: o.label, count: countFor({ ...unset, ...o.patch }) })).filter((o) => o.count > 0 || o.value === extra[key]);
+    return { key, label, value: extra[key], options: [{ value: '', label: anyLabel, count: countFor(unset) }, ...opts], set: (v: string) => setExtra((e) => ({ ...e, [key]: v })) };
+  };
+  const pickers = [
+    seg === 'residential' && picker('bhk', 'BHK', 'Any BHK', BHK_PICKS.map((b) => ({ ...b, patch: { bhk: [Number(b.value)] } }))),
+    picker('zone', 'Region', 'All regions', zones.map((z) => ({ value: z.id, label: z.short, patch: { zone: z.id } }))),
+    picker('pos', 'Possession', 'Any possession', POSSESSION_OPTIONS.map((o) => ({ value: o.value, label: o.label, patch: { possession: o.value } }))),
+    seg !== 'commercial' && picker('purpose', 'Buying for', 'Stay or investment', PURPOSES.map((p) => ({ value: p.id, label: p.label, patch: { lens: [...p.lenses] } }))),
+  ].filter((x): x is ReturnType<typeof picker> => Boolean(x) && (x as ReturnType<typeof picker>).options.length > 1);
+  const pillClass = (on: boolean) =>
+    `h-10 shrink-0 whitespace-nowrap rounded-full border px-3.5 text-[13px] font-semibold ${on ? 'border-accent-ink bg-accent-soft text-accent-ink' : 'border-line bg-surface-2 text-ink hover:border-line-strong'} data-[open=true]:border-accent-ink`;
+  const pillLabel = (text: string) => (
+    <span className="inline-flex items-center gap-1">
+      {text}
+      <ChevronDown className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
+    </span>
+  );
   const timerKey = `${seg}-${index}-${tick}`;
 
   return (
@@ -252,28 +295,38 @@ export function HomeHero({ corridors }: { corridors: Corridor[] }) {
               inputClassName="h-[48px] rounded-[12px] border border-transparent bg-surface text-[15px] sm:h-[60px] sm:rounded-[20px] sm:border-line sm:text-base"
             />
             <div className="mx-2 border-t border-line sm:hidden" />
-            {/* Phones: budget and the button share one row, without the field caption. */}
-            <div className="mt-1.5 grid grid-cols-[minmax(0,1fr)_auto] gap-1.5 sm:mt-2 sm:gap-2">
-              <Select
-                label={copy.fieldLabel}
-                caption={copy.fieldLabel}
-                value={picked.id}
-                options={options}
-                onChange={setChoice}
-                icon={
-                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] bg-accent-soft text-accent-ink">
-                    {seg === 'plot' ? <Ruler className="h-4 w-4" aria-hidden="true" /> : <IndianRupee className="h-4 w-4" aria-hidden="true" />}
-                  </span>
-                }
-                className="min-h-[44px] rounded-[12px] border border-transparent bg-surface-2 px-3 text-[0.9rem] font-semibold max-sm:[&>span.flex-1>span:not(:last-child)]:hidden max-sm:[&>span:first-child]:hidden sm:min-h-[48px] sm:text-[0.95rem] hover:border-line data-[open=true]:border-accent-ink data-[open=true]:bg-surface"
-              />
+            {/* Filters as small pills (scroll sideways on phones), with the button beside them. */}
+            <div className="mt-1.5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-1.5 sm:mt-2 sm:grid-cols-1 sm:gap-2">
+              <div className="no-scrollbar -my-1 flex gap-1.5 overflow-x-auto py-1 pr-6 [mask-image:linear-gradient(to_right,#000_85%,transparent)] sm:flex-wrap sm:overflow-visible sm:pr-0 sm:[mask-image:none]">
+                <Select
+                  label={copy.fieldLabel}
+                  value={picked.id}
+                  options={options}
+                  onChange={setChoice}
+                  hideChevron
+                  display={pillLabel(picked.id === 'any' ? copy.fieldLabel : picked.label)}
+                  className={pillClass(picked.id !== 'any')}
+                />
+                {pickers.map((f) => (
+                  <Select
+                    key={f.key}
+                    label={f.label}
+                    value={f.value}
+                    options={f.options}
+                    onChange={f.set}
+                    hideChevron
+                    display={pillLabel(f.value ? f.options.find((o) => o.value === f.value)?.label ?? f.label : f.label)}
+                    className={pillClass(Boolean(f.value))}
+                  />
+                ))}
+              </div>
               <button
                 type="button"
                 onClick={() => {
                   startNavProgress();
                   router.push(`/properties?${serializeListingState(filters)}`);
                 }}
-                className="btn-primary min-h-[44px] rounded-[12px] px-4 sm:min-h-[48px] sm:px-6"
+                className="btn-primary min-h-[44px] rounded-[12px] px-4 sm:min-h-[48px] sm:w-full sm:px-6"
               >
                 Show {count}<span className="hidden sm:inline"> {count === 1 ? copy.noun[0] : copy.noun[1]}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
