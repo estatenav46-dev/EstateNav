@@ -68,9 +68,11 @@ type QuickSearchProps = {
   /** Optional controlled text, so a surrounding console can read what was typed. */
   value?: string;
   onValueChange?: (value: string) => void;
+  /** Replaces the input's size and frame (not its padding for the icons), e.g. to sit flush inside a larger box. */
+  inputClassName?: string;
 };
 
-export function QuickSearch({ properties, corridors, id = 'quick-search', className = '', placeholder = 'Search Whitefield, Sarjapur, a project…', params, value, onValueChange }: QuickSearchProps) {
+export function QuickSearch({ properties, corridors, id = 'quick-search', className = '', placeholder = 'Search Whitefield, Sarjapur, a project…', params, value, onValueChange, inputClassName }: QuickSearchProps) {
   const router = useRouter();
   const listId = useId();
   const [ownQuery, setOwnQuery] = useState('');
@@ -162,7 +164,7 @@ export function QuickSearch({ properties, corridors, id = 'quick-search', classN
             }
           }}
           placeholder={placeholder}
-          className="h-[60px] w-full rounded-[20px] border border-line bg-surface pl-12 pr-12 text-base text-ink transition-[border-color,box-shadow] duration-base placeholder:text-ink-muted/80 hover:border-line-strong focus:border-accent-ink focus:shadow-[0_0_0_4px_rgb(var(--accent)/0.12)] focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+          className={`${inputClassName ?? 'h-[60px] rounded-[20px] border border-line bg-surface text-base'} w-full pl-12 pr-12 text-ink transition-[border-color,box-shadow] duration-base placeholder:text-ink-muted/80 hover:border-line-strong focus:border-accent-ink focus:shadow-[0_0_0_4px_rgb(var(--accent)/0.12)] focus:outline-none [&::-webkit-search-cancel-button]:hidden`}
         />
         {query && (
           <button type="button" onClick={() => setQuery('')} className="absolute right-1 top-1/2 inline-flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full text-ink-muted hover:bg-surface-2 hover:text-ink" aria-label="Clear search">

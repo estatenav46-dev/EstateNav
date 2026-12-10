@@ -180,7 +180,7 @@ export function HomeHero({ corridors }: { corridors: Corridor[] }) {
 
   return (
     <section ref={sectionRef} aria-labelledby="hero-title" data-scrub="exit" data-scrub-span="0.8" className="relative isolate z-10 overflow-x-clip border-b border-line">
-      <div className={`mx-auto grid max-w-container gap-8 px-4 pb-8 pt-5 sm:px-6 sm:pt-8 ${all.length ? 'lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]' : 'lg:max-w-3xl'} lg:items-center lg:gap-12 lg:px-8 lg:pb-12 lg:pt-10`}>
+      <div className={`mx-auto grid max-w-container gap-4 px-4 pb-8 pt-3 sm:gap-8 sm:px-6 sm:pt-8 ${all.length ? 'lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]' : 'lg:max-w-3xl'} lg:items-center lg:gap-12 lg:px-8 lg:pb-12 lg:pt-10`}>
         <div className="sc-hero-copy relative z-20 min-w-0">
           <p className="rise-in hidden text-sm font-medium text-ink-muted sm:block">Bengaluru&apos;s verified property desk</p>
 
@@ -188,7 +188,7 @@ export function HomeHero({ corridors }: { corridors: Corridor[] }) {
           <div className="grid sm:mt-3 [&>*]:[grid-area:1/1]">
             {SEG_IDS.map((id) =>
               id === seg ? (
-                <h1 key={seg} id="hero-title" className="hero-accent font-serif text-[2rem] leading-[1.06] tracking-[-0.02em] sm:text-[2.6rem] lg:text-[2.75rem] xl:text-[3.1rem]">
+                <h1 key={seg} id="hero-title" className="hero-accent font-serif text-[1.6rem] leading-[1.08] tracking-[-0.02em] sm:text-[2.6rem] lg:text-[2.75rem] xl:text-[3.1rem]">
                   {words.map((w, i) => (
                     <span key={`${seg}-${i}`}>
                       <span className="word-mask">
@@ -198,7 +198,7 @@ export function HomeHero({ corridors }: { corridors: Corridor[] }) {
                   ))}
                 </h1>
               ) : (
-                <p key={id} aria-hidden="true" className="invisible font-serif text-[2rem] leading-[1.06] tracking-[-0.02em] sm:text-[2.6rem] lg:text-[2.75rem] xl:text-[3.1rem]">
+                <p key={id} aria-hidden="true" className="invisible font-serif text-[1.6rem] leading-[1.08] tracking-[-0.02em] sm:text-[2.6rem] lg:text-[2.75rem] xl:text-[3.1rem]">
                   {SEGMENTS[id].headline.join(' ')}
                 </p>
               ),
@@ -212,7 +212,7 @@ export function HomeHero({ corridors }: { corridors: Corridor[] }) {
             ))}
           </div>
 
-          <div className="rise-in mt-5 sm:mt-6" style={{ '--d': '480ms' } as CSSProperties}>
+          <div className="rise-in mt-3 sm:mt-6" style={{ '--d': '480ms' } as CSSProperties}>
             <div role="tablist" aria-label="Property segment" className="relative flex w-full rounded-[14px] bg-surface-2 p-1 sm:inline-flex sm:w-auto">
               <span aria-hidden="true" className="absolute top-1 h-[calc(100%-8px)] overflow-hidden rounded-[10px] bg-surface shadow-[0_1px_2px_rgb(var(--shadow)/0.12),0_6px_16px_-8px_rgb(var(--shadow)/0.35)] transition-[transform,width] duration-[600ms] ease-[cubic-bezier(0.16,1,0.3,1)]" style={{ width: pill.w, transform: `translateX(${pill.x - 4}px)`, left: 4 }}>
                 {!locked && !reduced && <span key={timerKey} className="timer-fill absolute inset-x-0 bottom-0 h-[3px] bg-brass" style={{ '--dur': `${SLIDE_MS}ms`, animationPlayState: running ? 'running' : 'paused' } as CSSProperties} />}
@@ -227,7 +227,7 @@ export function HomeHero({ corridors }: { corridors: Corridor[] }) {
                   role="tab"
                   aria-selected={seg === id}
                   onClick={() => chooseSeg(id)}
-                  className={`relative z-10 inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-[10px] px-4 text-sm font-semibold transition-colors duration-slow sm:flex-none sm:px-5 ${seg === id ? (pill.w ? 'text-ink' : 'bg-surface text-ink') : 'text-ink-muted hover:text-ink'}`}
+                  className={`relative z-10 inline-flex min-h-[40px] flex-1 items-center justify-center gap-2 rounded-[10px] px-4 text-sm font-semibold transition-colors duration-slow sm:min-h-[46px] sm:flex-none sm:px-5 ${seg === id ? (pill.w ? 'text-ink' : 'bg-surface text-ink') : 'text-ink-muted hover:text-ink'}`}
                 >
                   <NeedIcon name={SEGMENTS[id].icon} className="hidden h-[18px] w-[18px] sm:block" />
                   {SEGMENTS[id].tab}
@@ -237,12 +237,23 @@ export function HomeHero({ corridors }: { corridors: Corridor[] }) {
           </div>
 
           <div
-            className="rise-in relative z-30 mt-3 rounded-[16px] border border-line bg-surface p-2 shadow-[0_30px_60px_-40px_rgb(var(--shadow)/0.55)] transition-[box-shadow,border-color] duration-slow focus-within:border-accent-ink/40 focus-within:shadow-[0_30px_70px_-36px_rgb(var(--accent)/0.45)]"
+            className="rise-in relative z-30 mt-2 rounded-[16px] border border-line bg-surface p-1.5 shadow-[0_30px_60px_-40px_rgb(var(--shadow)/0.55)] transition-[box-shadow,border-color] duration-slow focus-within:border-accent-ink/40 focus-within:shadow-[0_30px_70px_-36px_rgb(var(--accent)/0.45)]"
             style={{ '--d': '580ms' } as CSSProperties}
             onFocusCapture={() => setLocked(true)}
           >
-            <QuickSearch id="hero-search-input" properties={properties} corridors={corridors} placeholder={copy.placeholder} params={params} value={query} onValueChange={setQuery} />
-            <div className="mt-2 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
+            <QuickSearch
+              id="hero-search-input"
+              properties={properties}
+              corridors={corridors}
+              placeholder={copy.placeholder}
+              params={params}
+              value={query}
+              onValueChange={setQuery}
+              inputClassName="h-[48px] rounded-[12px] border border-transparent bg-surface text-[15px] sm:h-[60px] sm:rounded-[20px] sm:border-line sm:text-base"
+            />
+            <div className="mx-2 border-t border-line sm:hidden" />
+            {/* Phones: budget and the button share one row, without the field caption. */}
+            <div className="mt-1.5 grid grid-cols-[minmax(0,1fr)_auto] gap-1.5 sm:mt-2 sm:gap-2">
               <Select
                 label={copy.fieldLabel}
                 caption={copy.fieldLabel}
@@ -254,7 +265,7 @@ export function HomeHero({ corridors }: { corridors: Corridor[] }) {
                     {seg === 'plot' ? <Ruler className="h-4 w-4" aria-hidden="true" /> : <IndianRupee className="h-4 w-4" aria-hidden="true" />}
                   </span>
                 }
-                className="min-h-[48px] rounded-[12px] border border-transparent bg-surface-2 px-3 text-[0.95rem] font-semibold hover:border-line data-[open=true]:border-accent-ink data-[open=true]:bg-surface"
+                className="min-h-[44px] rounded-[12px] border border-transparent bg-surface-2 px-3 text-[0.9rem] font-semibold max-sm:[&>span.flex-1>span:not(:last-child)]:hidden max-sm:[&>span:first-child]:hidden sm:min-h-[48px] sm:text-[0.95rem] hover:border-line data-[open=true]:border-accent-ink data-[open=true]:bg-surface"
               />
               <button
                 type="button"
@@ -262,18 +273,24 @@ export function HomeHero({ corridors }: { corridors: Corridor[] }) {
                   startNavProgress();
                   router.push(`/properties?${serializeListingState(filters)}`);
                 }}
-                className="btn-primary min-h-[48px] rounded-[12px] px-6"
+                className="btn-primary min-h-[44px] rounded-[12px] px-4 sm:min-h-[48px] sm:px-6"
               >
-                Show {count} {count === 1 ? copy.noun[0] : copy.noun[1]}
+                Show {count}<span className="hidden sm:inline"> {count === 1 ? copy.noun[0] : copy.noun[1]}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
           </div>
 
-          <ul className="rise-in mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-ink-muted sm:mt-5 sm:gap-x-6 sm:gap-y-2 sm:text-sm" style={{ '--d': '680ms' } as CSSProperties}>
-            {['K-RERA details on every project', 'Zero buyer brokerage', 'Developer’s own price list'].map((t) => (
-              <li key={t} className="flex items-center gap-2">
-                <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-accent-soft text-accent-ink"><Check className="h-3 w-3" strokeWidth={2.5} aria-hidden="true" /></span> {t}
+          <ul className="rise-in mt-2.5 flex flex-nowrap gap-x-3 text-[11.5px] text-ink-muted sm:mt-5 sm:flex-wrap sm:gap-x-6 sm:gap-y-2 sm:text-sm" style={{ '--d': '680ms' } as CSSProperties}>
+            {[
+              ['K-RERA details on every project', 'K-RERA verified'],
+              ['Zero buyer brokerage', 'Zero brokerage'],
+              ['Developer’s own price list', 'Developer prices'],
+            ].map(([long, short]) => (
+              <li key={long} className="flex shrink-0 items-center gap-1 sm:gap-2">
+                <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-accent-soft text-accent-ink sm:h-5 sm:w-5"><Check className="h-2.5 w-2.5 sm:h-3 sm:w-3" strokeWidth={2.5} aria-hidden="true" /></span>
+                <span className="sm:hidden">{short}</span>
+                <span className="hidden sm:inline">{long}</span>
               </li>
             ))}
           </ul>

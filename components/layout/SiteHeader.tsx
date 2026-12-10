@@ -277,7 +277,14 @@ export function SiteHeader({ phone, phoneDisplay, whatsapp, menu }: HeaderProps)
       <span data-scroll-progress aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-accent" style={{ transform: 'scaleX(0)' }} />
 
       <Sheet open={drawer} onOpenChange={setDrawer} direction="right" title="Menu" className="max-w-[440px]">
-        <div className="stagger space-y-6">
+        {/* Any link closes the menu. Closing on a route change alone misses links that only change
+            the query (North, Plots… while already on /properties), which left the menu covering the page. */}
+        <div
+          className="stagger space-y-6"
+          onClick={(e) => {
+            if ((e.target as HTMLElement).closest('a[href]')) setDrawer(false);
+          }}
+        >
           <section style={{ '--i': 0 } as CSSProperties}>
             <p className="text-2xs font-semibold uppercase tracking-[0.16em] text-ink-muted">Regions</p>
             <ul className="mt-2 grid grid-cols-2 gap-2">
