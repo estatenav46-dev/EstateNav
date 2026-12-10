@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ArrowRight, ArrowUpRight, Building2, ChevronDown, Heart, Menu, MessageCircle, Phone, Search, ShieldCheck } from 'lucide-react';
+import { ListPropertyButton } from '@/components/layout/ListPropertyButton';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { LazySheet as Sheet } from '@/components/ui/LazySheet';
 import { UserMenu } from '@/components/auth/UserMenu';
@@ -34,7 +35,7 @@ const NAV = [
   { label: 'Apartments', href: '/properties?seg=residential' },
   { label: 'Plots', href: '/properties?seg=plot' },
   { label: 'Offices', href: '/properties?seg=commercial', wide: true },
-  { label: 'New launches', href: '/properties?status=pre-launch,new-launch', wide: true },
+  { label: 'New launches', href: '/properties?status=pre-launch,new-launch', widest: true },
   { label: 'Blog', href: '/blogs' },
 ];
 
@@ -177,10 +178,10 @@ export function SiteHeader({ phone, phoneDisplay, whatsapp, menu }: HeaderProps)
       <div aria-hidden="true" className="absolute inset-0 bg-bg transition-opacity duration-base" style={{ opacity: compact || mega ? 0 : 1 }} />
       <div aria-hidden="true" className={`site-header__chrome absolute inset-0 border-b border-line bg-bg/90 backdrop-blur-md ${mega ? '!opacity-100' : ''}`} />
       <div ref={megaRef} onPointerLeave={(e) => e.pointerType === 'mouse' && hover(false)}>
-        <div className="site-header__inner relative mx-auto flex h-header max-w-container items-center gap-2 px-4 sm:px-6 lg:gap-6 lg:px-8">
+        <div className="site-header__inner relative mx-auto flex h-header max-w-container items-center gap-2 px-4 sm:px-6 lg:gap-4 lg:px-8">
           <Wordmark />
 
-          <nav aria-label="Primary" className="hidden min-w-0 flex-1 items-center gap-0.5 lg:flex">
+          <nav aria-label="Primary" className="hidden min-w-0 flex-1 items-center lg:flex">
             <button
               type="button"
               aria-expanded={mega}
@@ -197,7 +198,7 @@ export function SiteHeader({ phone, phoneDisplay, whatsapp, menu }: HeaderProps)
                 key={item.href}
                 href={item.href}
                 onPointerEnter={() => hover(false)}
-                className={`group relative h-11 items-center whitespace-nowrap rounded-full px-3 text-sm font-medium text-ink-muted transition-colors hover:text-ink ${'wide' in item ? 'hidden xl:inline-flex' : 'inline-flex'}`}
+                className={`group relative h-11 items-center whitespace-nowrap rounded-full px-2.5 text-sm font-medium text-ink-muted transition-colors hover:text-ink ${'widest' in item ? 'hidden min-[1360px]:inline-flex' : 'wide' in item ? 'hidden xl:inline-flex' : 'inline-flex'}`}
               >
                 {item.label}
                 <span aria-hidden="true" className="absolute inset-x-3 bottom-2 h-px origin-left scale-x-0 bg-ink transition-transform duration-slow ease-out group-hover:scale-x-100" />
@@ -215,51 +216,32 @@ export function SiteHeader({ phone, phoneDisplay, whatsapp, menu }: HeaderProps)
                 <Search className="h-[18px] w-[18px]" strokeWidth={1.9} aria-hidden="true" />
               </Link>
             )}
-            <a href={waHref} target="_blank" rel="noopener noreferrer" data-track="cta" data-track-kind="whatsapp-header" aria-label={waLabel} title="WhatsApp" className="inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-surface-2 lg:hidden">
+            <a href={waHref} target="_blank" rel="noopener noreferrer" data-track="cta" data-track-kind="whatsapp-header" aria-label={waLabel} title="WhatsApp" className="hidden h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-surface-2 sm:inline-flex">
               <WhatsAppGlyph size={24} />
             </a>
             <Link
               href="/shortlist"
-              className={`relative inline-flex h-11 items-center justify-center gap-2 rounded-full text-ink transition-colors ${user ? 'border border-line px-3 hover:border-ink md:px-4' : 'w-11 hover:bg-surface-2'}`}
+              className="relative hidden h-11 w-11 items-center justify-center rounded-full text-ink transition-colors hover:bg-surface-2 sm:inline-flex"
               aria-label={`Wishlist${shortlist.length ? `, ${shortlist.length} saved` : ''}`}
             >
               <Heart className={`h-[18px] w-[18px] ${user && shortlist.length ? 'fill-accent text-accent' : ''}`} strokeWidth={1.9} aria-hidden="true" />
-              {user && <span className="hidden text-sm font-semibold md:inline">Wishlist</span>}
               {shortlist.length > 0 && (
                 <span
                   key={shortlist.length}
-                  className={`heart-pop min-w-[18px] rounded-full bg-accent px-1 text-center text-[10px] font-bold leading-[18px] text-accent-on ${user ? 'md:static md:ring-0' : ''} absolute right-1 top-1 ring-2 ring-bg`}
+                  className="heart-pop absolute right-0.5 top-0.5 min-w-[18px] rounded-full bg-accent px-1 text-center text-[10px] font-bold leading-[18px] text-accent-on ring-2 ring-bg"
                 >
                   {shortlist.length}
                 </span>
               )}
             </Link>
             <ThemeToggle className="hidden !h-11 !w-11 !rounded-full sm:inline-flex" />
-            {/* Icon only: the header has no room for the number beside every link (it shows on hover). */}
-            <a
-              href={tel}
-              title={`Call ${phoneDisplay}`}
-              aria-label={`Call ${phoneDisplay}`}
-              className="hidden h-11 w-11 items-center justify-center rounded-full text-ink transition-colors hover:bg-surface-2 2xl:inline-flex"
-            >
-              <Phone className="h-[18px] w-[18px] text-accent-ink" strokeWidth={1.9} aria-hidden="true" />
-            </a>
             <div className="ml-1 hidden sm:inline-flex">
-              <UserMenu />
+              <UserMenu compact />
             </div>
-            <a
-              href={waHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-track="cta"
-              data-track-kind="whatsapp-header"
-              aria-label={waLabel}
-              className="ml-1 hidden min-h-[44px] items-center gap-2 rounded-[var(--radius)] border border-line-strong bg-surface px-3 text-sm font-semibold text-ink transition-[border-color,transform] hover:-translate-y-px hover:border-ink/40 active:scale-[0.97] lg:inline-flex xl:px-4"
-            >
-              <WhatsAppGlyph size={20} />
-              <span className="hidden xl:inline">WhatsApp</span>
-            </a>
-            <Link href="/contact?intent=site-visit" className="btn-primary ml-2 hidden min-h-[44px] px-5 lg:inline-flex">
+            <div className="ml-1 max-sm:order-first max-sm:ml-0 max-sm:mr-1">
+              <ListPropertyButton whatsapp={whatsapp} />
+            </div>
+            <Link href="/contact?intent=site-visit" className="btn-primary ml-1 hidden min-h-[44px] px-4 xl:inline-flex">
               Book a site visit <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
             <button type="button" onClick={() => setDrawer(true)} className="ml-1 inline-flex h-11 w-11 items-center justify-center rounded-full bg-ink text-bg transition-transform active:scale-[0.94] lg:hidden" aria-label="Open menu" aria-expanded={drawer}>

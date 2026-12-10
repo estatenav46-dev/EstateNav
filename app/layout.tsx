@@ -117,7 +117,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <LiveRefresh version={dataVersion} />
             </HideOnAdmin>
             <HideOnAdmin>
-              <ListPropertyBar whatsapp={settings.contact.whatsapp} launchUrl={launchBannerActive() ? LAUNCH_BANNER.url : undefined} />
+              {/* "List your property" lives in the header now; the strip returns only for a launch banner. */}
+              {launchBannerActive() && <ListPropertyBar whatsapp={settings.contact.whatsapp} launchUrl={LAUNCH_BANNER.url} />}
             </HideOnAdmin>
             <SiteHeader
               phone={settings.contact.phone}

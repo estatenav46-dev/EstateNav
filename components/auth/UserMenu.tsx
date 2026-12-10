@@ -6,7 +6,8 @@ import { useAuth } from '@/lib/auth/context';
 import { shortlistStore } from '@/lib/ui/stores';
 import { LogOut, Heart, Calendar, ChevronDown, LogIn } from 'lucide-react';
 
-export function UserMenu() {
+/** `compact`: avatar only (the header has no room for the name; the menu shows it). */
+export function UserMenu({ compact = false }: { compact?: boolean }) {
   const { user, loading, logout, setAuthModalOpen } = useAuth();
   const shortlist = shortlistStore.useValue();
   const [open, setOpen] = useState(false);
@@ -53,6 +54,7 @@ export function UserMenu() {
         onClick={() => setOpen(!open)}
         className="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-surface pl-1.5 pr-3 transition-colors hover:border-ink"
         aria-expanded={open}
+        aria-label={`Account: ${user.displayName || user.email || 'signed in'}`}
       >
         {user.photoURL ? (
           <img
@@ -65,7 +67,7 @@ export function UserMenu() {
             {initial}
           </div>
         )}
-        <span className="text-xs font-semibold text-ink max-w-[100px] truncate hidden md:inline-block">
+        <span className={`text-xs font-semibold text-ink max-w-[100px] truncate ${compact ? 'hidden' : 'hidden md:inline-block'}`}>
           {user.displayName || user.email?.split('@')[0]}
         </span>
         <ChevronDown className={`w-3.5 h-3.5 text-ink-muted transition-transform ${open ? 'rotate-180' : ''}`} />

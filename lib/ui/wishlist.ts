@@ -1,7 +1,7 @@
 'use client';
 
 import type { User } from 'firebase/auth';
-import { loadWishlist, saveWishlist } from '@/app/actions/wishlist';
+import { keepListed, loadWishlist, saveWishlist } from '@/app/actions/wishlist';
 import { authPromptStore, shortlistStore } from './stores';
 import { track } from './visitor';
 
@@ -70,8 +70,18 @@ export async function syncWishlist(next: User | null, signIn: () => void) {
   if (user?.uid !== next.uid) return;
   // Homes hearted on this device before accounts existed, and any tapped while signing in.
   const legacy = readLocal(LEGACY_KEY);
-  const merged = Array.from(new Set([...ids, ...legacy, ...pending]));
+  let merged = Array.from(new Set([...ids, ...legacy, ...pending]));
   pending = [];
+  // Saved projects that were later removed from the site still counted in the header badge
+  // while the wishlist page showed nothing. Keep only projects that are still listed.
+  if (SERVER && merged.length) {
+    try {
+      merged = await keepListed(merged);
+    } catch {
+      /* keep the list as it is if the check fails */
+    }
+    if (user?.uid !== next.uid) return;
+  }
   shortlistStore.set(merged);
   ready = true;
   try {
@@ -79,7 +89,7 @@ export async function syncWishlist(next: User | null, signIn: () => void) {
   } catch {
     /* ignore */
   }
-  if (merged.length !== ids.length) schedulePersist();
+  if (merged.length !== ids.length || merged.some((id, i) => id !== ids[i])) schedulePersist();
 }
 
 /** Heart button: asks guests to sign in first (the home is saved once they do). */
