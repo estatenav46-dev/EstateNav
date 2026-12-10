@@ -1,7 +1,7 @@
-import type { BlogPost, Corridor, Lens, Property, SiteSettings } from '@/lib/data/types';
-import { applyListing, DEFAULT_LISTING_STATE, relaxSuggestions, serializeListingState, type ListingState } from '@/lib/listingFilters';
+import type { BlogPost, Corridor, Property, SiteSettings } from '@/lib/data/types';
+import { applyListing, DEFAULT_LISTING_STATE, PURPOSES, relaxSuggestions, serializeListingState, type ListingState } from '@/lib/listingFilters';
 import { formatINR } from '@/lib/price';
-import { bhkLabel, LENS_LABEL, priceLabel, SEGMENT_NOUN, sizeLabel, statusChip } from '@/lib/property';
+import { bhkLabel, priceLabel, SEGMENT_NOUN, sizeLabel, statusChip } from '@/lib/property';
 import { liveZones, zoneById, zoneOfCorridor, ZONES } from '@/lib/regions';
 import { TECH_PARKS } from '@/lib/techParks';
 import { whatsAppLink } from '@/lib/contact';
@@ -160,14 +160,17 @@ function readFilters(q: string, data: AssistantData): Parsed {
     labels.push('under construction');
   }
 
-  const lens: [RegExp, Lens][] = [
-    [/\s(first home|first time|first-time|starter)\s/, 'first-home'],
-    [/\s(nri|nris|abroad|overseas)\s/, 'nri'],
-    [/\s(invest|investment|investor|rental income|appreciation)\s/, 'investor'],
-    [/\s(senior|seniors|retire|retirement|parents)\s/, 'senior'],
-    [/\s(upgrade|upgrading|bigger home)\s/, 'upgrading'],
+  // Buying for: stay (to live in) or investment, the same groups as the Explore page chips.
+  const purposeWords: [RegExp, (typeof PURPOSES)[number]['id']][] = [
+    [/\s(invest|investment|investor|investors|nri|nris|abroad|overseas|rental income|returns|appreciation)\s/, 'invest'],
+    [/\s(for stay|to stay|stay|to live|live in|self use|own use|end use|first home|first time|first-time|family|upgrade|upgrading|senior|retire|retirement)\s/, 'stay'],
   ];
-  for (const [re, l] of lens) if (has(q, re)) { s.lens = [l]; labels.push(`for ${LENS_LABEL[l].toLowerCase()}`); break; }
+  const purpose = purposeWords.find(([re]) => has(q, re));
+  if (purpose) {
+    const group = PURPOSES.find((g) => g.id === purpose[1])!;
+    s.lens = group.lenses;
+    labels.push(group.label.toLowerCase());
+  }
 
   // A park counts when it's named ("Manyata", "ITPL", "Wipro"). Its short label is often a place
   // ("Sarjapur Road"), so that only counts with "near…": "2 BHK on Sarjapur Road" is about the road.

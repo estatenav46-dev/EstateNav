@@ -1,11 +1,17 @@
 'use client';
 
-import type { Corridor, Lens, Property, SearchSegment } from '@/lib/data/types';
-import { APPROVAL_OPTIONS, BHK_CHOICES, POSSESSION_OPTIONS, STATUS_OPTIONS, type ListingState } from '@/lib/listingFilters';
-import { bhkLabel, LENS_LABEL, SEGMENT_LABEL } from '@/lib/property';
+import { useState } from 'react';
+import type { Corridor, Property } from '@/lib/data/types';
+import { APPROVAL_OPTIONS, BHK_CHOICES, POSSESSION_OPTIONS, PURPOSES, purposeOf, SORT_OPTIONS, STATUS_OPTIONS, type ListingState } from '@/lib/listingFilters';
+import { bhkLabel } from '@/lib/property';
+import { TYPE_CHIPS } from '@/lib/categories';
 import { BudgetRange } from '@/components/search/BudgetRange';
 import { PROPERTY_TYPE_LABEL } from '@/lib/listingMeta';
 import { DEFAULT_RADIUS, RADIUS_CHOICES, parksWithHomes } from '@/lib/techParks';
+
+// All filters, laid out like a food-delivery app's filter sheet: the groups down the left, the
+// chosen group's options on the right. Changes apply as they're made; the footer (in
+// PropertyResults) shows the count and closes the sheet.
 
 type Props = {
   state: ListingState;
@@ -15,30 +21,42 @@ type Props = {
   idPrefix: string;
 };
 
-const toggle = <T,>(list: T[], value: T) => (list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
-const LENS_CHOICES: Lens[] = ['first-home', 'upgrading', 'nri', 'senior'];
-const SEGMENTS: (SearchSegment | '')[] = ['', 'residential', 'plot', 'commercial', 'rent'];
+type TabId = 'sort' | 'type' | 'budget' | 'bhk' | 'purpose' | 'area' | 'park' | 'possession' | 'size' | 'builder' | 'amenities' | 'approvals';
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+const toggle = <T,>(list: T[], value: T) => (list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
+
+function Heading({ children }: { children: React.ReactNode }) {
+  return <p className="mb-2 mt-1 text-2xs font-semibold uppercase tracking-[0.16em] text-ink-muted first:mt-0">{children}</p>;
+}
+
+function Radio({ name, checked, onChange, label, hint }: { name: string; checked: boolean; onChange: () => void; label: string; hint?: string | number }) {
   return (
-    <fieldset className="border-t border-line py-5 first:border-t-0 first:pt-0">
-      <legend className="sheet-label mb-3 float-left w-full">{title}</legend>
-      <div className="clear-both">{children}</div>
-    </fieldset>
+    <label className="flex min-h-[48px] cursor-pointer items-center gap-3 text-[15px]">
+      <input type="radio" name={name} checked={checked} onChange={onChange} className="peer sr-only" />
+      <span
+        aria-hidden="true"
+        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[rgb(var(--accent-ink))] ${checked ? 'border-accent-ink' : 'border-line-strong'}`}
+      >
+        {checked && <span className="h-2.5 w-2.5 rounded-full bg-accent-ink" />}
+      </span>
+      <span className={`flex-1 ${checked ? 'font-semibold text-ink' : 'text-ink-muted'}`}>{label}</span>
+      {hint !== undefined && <span className="tabular text-xs text-ink-muted">{hint}</span>}
+    </label>
   );
 }
 
 function Check({ checked, onChange, label, hint }: { checked: boolean; onChange: () => void; label: string; hint?: string | number }) {
   return (
-    <label className="flex min-h-[44px] cursor-pointer items-center gap-3 text-sm">
-      <input type="checkbox" checked={checked} onChange={onChange} className="h-5 w-5 shrink-0 accent-[rgb(var(--accent))]" />
-      <span className="flex-1">{label}</span>
-      {hint !== undefined && <span className="font-mono text-2xs text-ink-muted">{hint}</span>}
+    <label className="flex min-h-[48px] cursor-pointer items-center gap-3 text-[15px]">
+      <input type="checkbox" checked={checked} onChange={onChange} className="h-5 w-5 shrink-0 rounded accent-[rgb(var(--accent))]" />
+      <span className={`flex-1 ${checked ? 'font-semibold text-ink' : 'text-ink-muted'}`}>{label}</span>
+      {hint !== undefined && <span className="tabular text-xs text-ink-muted">{hint}</span>}
     </label>
   );
 }
 
 export function FilterPanel({ state, update, corridors, properties, idPrefix }: Props) {
+  const [tab, setTab] = useState<TabId>('sort');
   const amenities = Array.from(new Set(properties.flatMap((p) => p.amenities))).sort();
   const types = Array.from(new Set(properties.map((p) => p.propertyType))).map((t) => [t, properties.filter((p) => p.propertyType === t).length] as const);
   const builders = Array.from(new Map(properties.map((p) => [p.developerId, p.developerName])).entries())
@@ -47,146 +65,201 @@ export function FilterPanel({ state, update, corridors, properties, idPrefix }: 
   const parks = parksWithHomes(properties, state.parkKm);
   const rent = state.seg === 'rent' || state.seg === 'commercial';
   const showBhk = state.seg === '' || state.seg === 'residential';
+  const hasHomeRentals = properties.some((p) => p.transaction === 'rent' && p.segment !== 'commercial');
+  const segments = TYPE_CHIPS.filter((t) => t.seg !== 'rent' || hasHomeRentals);
+  const purpose = purposeOf(state.lens);
+
+  const tabs: { id: TabId; label: string; active: boolean }[] = [
+    { id: 'sort', label: 'Sort', active: state.sort !== 'relevance' },
+    { id: 'type', label: 'Property type', active: Boolean(state.seg) || state.ptype.length > 0 },
+    { id: 'budget', label: 'Budget', active: state.min != null || state.max != null },
+    ...(showBhk ? [{ id: 'bhk' as const, label: 'BHK', active: state.bhk.length > 0 }] : []),
+    { id: 'purpose', label: 'Buying for', active: state.lens.length > 0 },
+    { id: 'area', label: 'Area', active: state.corridors.length > 0 || Boolean(state.q) },
+    { id: 'park', label: 'Near a tech park', active: Boolean(state.park) },
+    { id: 'possession', label: 'Possession', active: Boolean(state.possession) || state.status.length > 0 },
+    { id: 'size', label: 'Size', active: state.sizeMin != null || state.sizeMax != null },
+    ...(builders.length > 1 ? [{ id: 'builder' as const, label: 'Builder', active: state.dev.length > 0 }] : []),
+    ...(amenities.length ? [{ id: 'amenities' as const, label: 'Amenities', active: state.amenities.length > 0 }] : []),
+    { id: 'approvals', label: 'Approvals', active: state.approvals.length > 0 || state.verified },
+  ];
+  const current = tabs.some((t) => t.id === tab) ? tab : 'sort';
 
   return (
-    <div>
-      <Section title="Segment">
-        <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Segment">
-          {SEGMENTS.map((seg) => (
-            <button key={seg || 'all'} type="button" role="radio" aria-checked={state.seg === seg} className="chip" onClick={() => update({ seg, bhk: seg === 'residential' || seg === '' ? state.bhk : [] })}>
-              {seg ? SEGMENT_LABEL[seg] : 'All'}
+    <div className="flex h-full min-h-0 w-full">
+      <div role="tablist" aria-orientation="vertical" aria-label="Filter groups" className="no-scrollbar w-[40%] max-w-[190px] shrink-0 overflow-y-auto overscroll-contain border-r border-line bg-surface-2/60">
+        {tabs.map((t) => {
+          const on = t.id === current;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              id={`${idPrefix}-tab-${t.id}`}
+              aria-selected={on}
+              aria-controls={`${idPrefix}-pane`}
+              onClick={() => setTab(t.id)}
+              className={`relative flex min-h-[56px] w-full items-center gap-2 px-4 py-3 text-left text-sm leading-snug transition-colors ${
+                on ? 'bg-surface font-semibold text-accent-ink before:absolute before:inset-y-2 before:left-0 before:w-1 before:rounded-r-full before:bg-accent' : 'text-ink hover:bg-surface/60'
+              }`}
+            >
+              <span className="flex-1">{t.label}</span>
+              {t.active && <span className="h-2 w-2 shrink-0 rounded-full bg-accent" aria-label="(set)" />}
             </button>
-          ))}
-        </div>
-      </Section>
+          );
+        })}
+      </div>
 
-      <Section title="Corridor or locality">
-        <label htmlFor={`${idPrefix}-q`} className="sr-only">Locality, project or developer</label>
-        <input id={`${idPrefix}-q`} value={state.q} onChange={(e) => update({ q: e.target.value })} placeholder="Locality, project or developer" className="field mb-2" />
-        {corridors.map((c) => (
-          <Check key={c.id} checked={state.corridors.includes(c.id)} onChange={() => update({ corridors: toggle(state.corridors, c.id) })} label={c.name} hint={properties.filter((p) => p.corridorId === c.id).length} />
-        ))}
-      </Section>
-
-      <Section title="Near a tech park">
-        <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Tech park">
-          <button type="button" role="radio" aria-checked={!state.park} className="chip" onClick={() => update({ park: '', parkKm: DEFAULT_RADIUS })}>
-            Any
-          </button>
-          {parks.map(({ park, count }) => (
-            <button key={park.id} type="button" role="radio" aria-checked={state.park === park.id} className="chip" title={park.area} onClick={() => update({ park: park.id })}>
-              {park.short} <span className="ml-1 font-mono text-2xs text-ink-muted">{count}</span>
-            </button>
-          ))}
-        </div>
-        {state.park && (
-          <div className="mt-3 flex flex-wrap items-center gap-1.5" role="radiogroup" aria-label="Distance from the tech park">
-            <span className="mr-1 text-xs text-ink-muted">Within</span>
-            {RADIUS_CHOICES.map((km) => (
-              <button key={km} type="button" role="radio" aria-checked={state.parkKm === km} className="chip" onClick={() => update({ parkKm: km })}>
-                {km} km
-              </button>
+      <div key={current} id={`${idPrefix}-pane`} role="tabpanel" aria-labelledby={`${idPrefix}-tab-${current}`} className="min-w-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5">
+        {current === 'sort' && (
+          <>
+            <Heading>Sort by</Heading>
+            {SORT_OPTIONS.map((o) => (
+              <Radio key={o.value} name={`${idPrefix}-sort`} checked={state.sort === o.value} onChange={() => update({ sort: o.value })} label={o.value === 'relevance' ? 'Featured first (default)' : o.label} />
             ))}
-          </div>
+          </>
         )}
-      </Section>
 
-      {showBhk && (
-        <Section title="BHK">
-          <div className="grid grid-cols-4 gap-1.5">
+        {current === 'type' && (
+          <>
+            <Heading>Looking for</Heading>
+            {segments.map((t) => (
+              <Radio
+                key={t.label}
+                name={`${idPrefix}-seg`}
+                checked={state.seg === t.seg}
+                onChange={() => update({ seg: t.seg, bhk: t.seg === 'residential' || t.seg === '' ? state.bhk : [] })}
+                label={t.label}
+              />
+            ))}
+            {types.length > 1 && (
+              <>
+                <div className="my-4 border-t border-line" />
+                <Heading>Home type</Heading>
+                {types.map(([type, count]) => (
+                  <Check key={type} checked={state.ptype.includes(type)} onChange={() => update({ ptype: toggle(state.ptype, type) })} label={PROPERTY_TYPE_LABEL[type]} hint={count} />
+                ))}
+              </>
+            )}
+          </>
+        )}
+
+        {current === 'budget' && (
+          <>
+            <Heading>{rent ? 'Monthly budget' : 'Budget'}</Heading>
+            <BudgetRange idPrefix={`${idPrefix}-budget`} rent={rent} min={state.min} max={state.max} onChange={(min, max) => update({ min, max })} />
+          </>
+        )}
+
+        {current === 'bhk' && (
+          <>
+            <Heading>Bedrooms</Heading>
             {BHK_CHOICES.map((b) => (
-              <button key={b} type="button" className="chip justify-center" aria-pressed={state.bhk.includes(b)} onClick={() => update({ bhk: toggle(state.bhk, b).sort((x, y) => x - y) })}>
-                {bhkLabel(b).replace(' BHK', '')}
-              </button>
+              <Check key={b} checked={state.bhk.includes(b)} onChange={() => update({ bhk: toggle(state.bhk, b).sort((x, y) => x - y) })} label={bhkLabel(b)} />
             ))}
-          </div>
-        </Section>
-      )}
+          </>
+        )}
 
-      <Section title={rent ? 'Monthly budget' : 'Budget'}>
-        <BudgetRange idPrefix={`${idPrefix}-budget`} rent={rent} min={state.min} max={state.max} onChange={(min, max) => update({ min, max })} />
-      </Section>
-
-      <Section title="Size (sq.ft)">
-        <div className="grid grid-cols-2 gap-2">
-          <label className="text-2xs text-ink-muted">
-            From
-            <input type="number" inputMode="numeric" min={0} step={100} value={state.sizeMin ?? ''} onChange={(e) => update({ sizeMin: e.target.value ? Number(e.target.value) : null })} placeholder="Any" className="field mt-1 font-mono" />
-          </label>
-          <label className="text-2xs text-ink-muted">
-            To
-            <input type="number" inputMode="numeric" min={0} step={100} value={state.sizeMax ?? ''} onChange={(e) => update({ sizeMax: e.target.value ? Number(e.target.value) : null })} placeholder="Any" className="field mt-1 font-mono" />
-          </label>
-        </div>
-      </Section>
-
-      {types.length > 1 && (
-        <Section title="Property type">
-          <div className="flex flex-wrap gap-1.5">
-            {types.map(([type, count]) => (
-              <button key={type} type="button" aria-pressed={state.ptype.includes(type)} className="chip" onClick={() => update({ ptype: toggle(state.ptype, type) })}>
-                {PROPERTY_TYPE_LABEL[type]} <span className="ml-1 font-mono text-2xs text-ink-muted">{count}</span>
-              </button>
+        {current === 'purpose' && (
+          <>
+            <Heading>Buying for</Heading>
+            <Radio name={`${idPrefix}-purpose`} checked={!state.lens.length} onChange={() => update({ lens: [] })} label="All" />
+            {PURPOSES.map((p) => (
+              <Radio key={p.id} name={`${idPrefix}-purpose`} checked={purpose === p.id} onChange={() => update({ lens: p.lenses })} label={p.label} hint={properties.filter((x) => p.lenses.some((l) => x.lenses.includes(l))).length} />
             ))}
-          </div>
-        </Section>
-      )}
+          </>
+        )}
 
-      {builders.length > 1 && (
-        <Section title="Builder">
-          {builders.map(([id, name, count]) => (
-            <Check key={id} checked={state.dev.includes(id)} onChange={() => update({ dev: toggle(state.dev, id) })} label={name} hint={count} />
-          ))}
-        </Section>
-      )}
+        {current === 'area' && (
+          <>
+            <Heading>Search</Heading>
+            <label htmlFor={`${idPrefix}-q`} className="sr-only">Locality, project or developer</label>
+            <input id={`${idPrefix}-q`} value={state.q} onChange={(e) => update({ q: e.target.value })} placeholder="Locality, project or builder" className="field mb-4" />
+            <Heading>Areas</Heading>
+            {corridors.map((c) => (
+              <Check key={c.id} checked={state.corridors.includes(c.id)} onChange={() => update({ corridors: toggle(state.corridors, c.id) })} label={c.name} hint={properties.filter((p) => p.corridorId === c.id).length} />
+            ))}
+          </>
+        )}
 
-      <Section title="Possession">
-        <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Possession">
-          <button type="button" role="radio" aria-checked={!state.possession} className="chip" onClick={() => update({ possession: '' })}>Any</button>
-          {POSSESSION_OPTIONS.map((o) => (
-            <button key={o.value} type="button" role="radio" aria-checked={state.possession === o.value} className="chip" onClick={() => update({ possession: o.value })}>
-              {o.label}
-            </button>
-          ))}
-        </div>
-      </Section>
+        {current === 'park' && (
+          <>
+            <Heading>Tech park</Heading>
+            <Radio name={`${idPrefix}-park`} checked={!state.park} onChange={() => update({ park: '', parkKm: DEFAULT_RADIUS })} label="Any" />
+            {parks.map(({ park, count }) => (
+              <Radio key={park.id} name={`${idPrefix}-park`} checked={state.park === park.id} onChange={() => update({ park: park.id })} label={park.name} hint={count} />
+            ))}
+            {state.park && (
+              <>
+                <div className="my-4 border-t border-line" />
+                <Heading>Within</Heading>
+                {RADIUS_CHOICES.map((km) => (
+                  <Radio key={km} name={`${idPrefix}-km`} checked={state.parkKm === km} onChange={() => update({ parkKm: km })} label={`${km} km`} />
+                ))}
+              </>
+            )}
+          </>
+        )}
 
-      <Section title="Project status">
-        {STATUS_OPTIONS.map((o) => (
-          <Check key={o.value} checked={state.status.includes(o.value)} onChange={() => update({ status: toggle(state.status, o.value) })} label={o.label} />
-        ))}
-      </Section>
+        {current === 'possession' && (
+          <>
+            <Heading>Possession</Heading>
+            <Radio name={`${idPrefix}-pos`} checked={!state.possession} onChange={() => update({ possession: '' })} label="Any time" />
+            {POSSESSION_OPTIONS.map((o) => (
+              <Radio key={o.value} name={`${idPrefix}-pos`} checked={state.possession === o.value} onChange={() => update({ possession: o.value })} label={o.label} />
+            ))}
+            <div className="my-4 border-t border-line" />
+            <Heading>Project status</Heading>
+            {STATUS_OPTIONS.map((o) => (
+              <Check key={o.value} checked={state.status.includes(o.value)} onChange={() => update({ status: toggle(state.status, o.value) })} label={o.label} />
+            ))}
+          </>
+        )}
 
-      {amenities.length > 0 && (
-        <Section title="Amenities">
-          {amenities.map((a) => (
-            <Check key={a} checked={state.amenities.includes(a)} onChange={() => update({ amenities: toggle(state.amenities, a) })} label={a} />
-          ))}
-        </Section>
-      )}
+        {current === 'size' && (
+          <>
+            <Heading>Size (sq.ft)</Heading>
+            <div className="grid grid-cols-2 gap-2">
+              <label className="text-xs text-ink-muted">
+                From
+                <input type="number" inputMode="numeric" min={0} step={100} value={state.sizeMin ?? ''} onChange={(e) => update({ sizeMin: e.target.value ? Number(e.target.value) : null })} placeholder="Any" className="field mt-1 font-mono" />
+              </label>
+              <label className="text-xs text-ink-muted">
+                To
+                <input type="number" inputMode="numeric" min={0} step={100} value={state.sizeMax ?? ''} onChange={(e) => update({ sizeMax: e.target.value ? Number(e.target.value) : null })} placeholder="Any" className="field mt-1 font-mono" />
+              </label>
+            </div>
+          </>
+        )}
 
-      <Section title="RERA audit checklist">
-        {APPROVAL_OPTIONS.map((o) => (
-          <Check key={o.value} checked={state.approvals.includes(o.value)} onChange={() => update({ approvals: toggle(state.approvals, o.value) })} label={o.label} />
-        ))}
-        <label className="mt-2 flex min-h-[44px] cursor-pointer items-center justify-between gap-3 text-sm">
-          <span>Verified (K-RERA) only</span>
-          <input type="checkbox" role="switch" checked={state.verified} onChange={() => update({ verified: !state.verified })} className="peer sr-only" />
-          <span aria-hidden="true" className="relative h-7 w-12 shrink-0 rounded-full bg-line-strong transition-colors duration-fast peer-checked:bg-accent peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[rgb(var(--accent-ink))]">
-            <span className={`absolute left-1 top-1 h-5 w-5 rounded-full bg-surface shadow transition-transform duration-fast ${state.verified ? 'translate-x-5' : ''}`} />
-          </span>
-        </label>
-      </Section>
+        {current === 'builder' && (
+          <>
+            <Heading>Builder</Heading>
+            {builders.map(([id, name, count]) => (
+              <Check key={id} checked={state.dev.includes(id)} onChange={() => update({ dev: toggle(state.dev, id) })} label={name} hint={count} />
+            ))}
+          </>
+        )}
 
-      <Section title="Buyer lens">
-        <div className="flex flex-wrap gap-1.5">
-          {LENS_CHOICES.map((l) => (
-            <button key={l} type="button" className="chip" aria-pressed={state.lens.includes(l)} onClick={() => update({ lens: toggle(state.lens, l) })}>
-              {LENS_LABEL[l]}
-            </button>
-          ))}
-        </div>
-      </Section>
+        {current === 'amenities' && (
+          <>
+            <Heading>Must have</Heading>
+            {amenities.map((a) => (
+              <Check key={a} checked={state.amenities.includes(a)} onChange={() => update({ amenities: toggle(state.amenities, a) })} label={a} />
+            ))}
+          </>
+        )}
+
+        {current === 'approvals' && (
+          <>
+            <Heading>RERA audit checklist</Heading>
+            {APPROVAL_OPTIONS.map((o) => (
+              <Check key={o.value} checked={state.approvals.includes(o.value)} onChange={() => update({ approvals: toggle(state.approvals, o.value) })} label={o.label} />
+            ))}
+            <Check checked={state.verified} onChange={() => update({ verified: !state.verified })} label="K-RERA number shown" />
+          </>
+        )}
+      </div>
     </div>
   );
 }

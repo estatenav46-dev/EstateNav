@@ -14,6 +14,8 @@ type Props = {
   children: ReactNode;
   footer?: ReactNode;
   className?: string;
+  /** Replaces the body's padding and scrolling, for content that lays itself out (e.g. side tabs). */
+  bodyClassName?: string;
   fullHeight?: boolean;
   /** Side sheets only: a floating card sized to its content instead of a full-height panel. */
   compact?: boolean;
@@ -21,7 +23,7 @@ type Props = {
 
 // Bottom sheets on phones and side sheets on desktop, built on vaul (Radix Dialog), so focus
 // is trapped, Escape closes and the page behind stops scrolling.
-export function Sheet({ open, onOpenChange, title, description, hideTitle, direction = 'bottom', children, footer, className = '', fullHeight, compact }: Props) {
+export function Sheet({ open, onOpenChange, title, description, hideTitle, direction = 'bottom', children, footer, className = '', bodyClassName, fullHeight, compact }: Props) {
   const side = direction === 'right';
   return (
     <Drawer.Root open={open} onOpenChange={onOpenChange} direction={direction}>
@@ -47,7 +49,7 @@ export function Sheet({ open, onOpenChange, title, description, hideTitle, direc
             </Drawer.Close>
           </div>
           {!description && <Drawer.Description className="sr-only">{title}</Drawer.Description>}
-          <div className={`min-h-0 flex-1 overflow-y-auto overscroll-contain ${compact ? 'px-4 pb-4' : 'px-5 pb-5'}`}>{children}</div>
+          <div className={bodyClassName ?? `min-h-0 flex-1 overflow-y-auto overscroll-contain ${compact ? 'px-4 pb-4' : 'px-5 pb-5'}`}>{children}</div>
           {footer && <div className="shrink-0 border-t border-line bg-surface px-5 py-3 safe-bottom">{footer}</div>}
         </Drawer.Content>
       </Drawer.Portal>

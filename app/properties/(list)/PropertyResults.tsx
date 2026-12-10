@@ -5,7 +5,7 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDownRight, ArrowDownUp, ArrowLeft, ArrowUpRight, Building2, Calculator, ChevronRight, GitCompareArrows, IndianRupee, MessageCircle, Search, ShieldCheck, SlidersHorizontal, X } from 'lucide-react';
-import type { Corridor, Lens, MarketSnapshot, Property, SiteSettings } from '@/lib/data/types';
+import type { Corridor, MarketSnapshot, Property, SiteSettings } from '@/lib/data/types';
 import {
   APPROVAL_OPTIONS,
   DEFAULT_LISTING_STATE,
@@ -18,11 +18,13 @@ import {
   serializeListingState,
   sortListings,
   SORT_OPTIONS,
+  PURPOSES,
+  purposeOf,
   type ListingState,
 } from '@/lib/listingFilters';
-import { bhkLabel, LENS_LABEL, SEGMENT_NOUN, SEGMENT_WANT } from '@/lib/property';
+import { bhkLabel, LENS_LABEL, SEGMENT_LABEL, SEGMENT_NOUN, SEGMENT_WANT } from '@/lib/property';
 import { liveZones, comingSoonZones, zoneById, zoneOfCorridor, type Zone } from '@/lib/regions';
-import { SALE_BUDGET_CHOICES, TYPE_CHIPS } from '@/lib/categories';
+import { SALE_BUDGET_CHOICES } from '@/lib/categories';
 import { budgetSummary } from '@/components/search/BudgetRange';
 import { PROPERTY_TYPE_LABEL } from '@/lib/listingMeta';
 import { FilterPanel } from '@/components/listings/FilterPanel';
@@ -43,7 +45,6 @@ import { budgetBucket, track } from '@/lib/ui/visitor';
 import { latestSnapshots } from '@/components/home/MarketTicker';
 
 const CostStudio = dynamic(() => import('@/components/property/CostStudio'), { ssr: false, loading: () => <div className="skeleton h-80 rounded-xl" /> });
-const LENSES: Lens[] = ['first-home', 'upgrading', 'nri', 'senior'];
 
 const PAGE = 12;
 
@@ -52,6 +53,7 @@ type RailItem = { key: string; label: string; sub?: string; count: number; activ
 // Filters the left rail and type chips don't already show, as removable chips.
 function extraChips(s: ListingState, builders: Map<string, string> = new Map()): { key: string; label: string; patch: Partial<ListingState> }[] {
   const chips: { key: string; label: string; patch: Partial<ListingState> }[] = [];
+  if (s.seg) chips.push({ key: 'seg', label: SEGMENT_LABEL[s.seg], patch: { seg: '' } });
   if (s.q) chips.push({ key: 'q', label: `“${s.q}”`, patch: { q: '' } });
   s.bhk.forEach((b) => chips.push({ key: `b-${b}`, label: bhkLabel(b), patch: { bhk: s.bhk.filter((x) => x !== b) } }));
   if (s.min != null || s.max != null)
@@ -130,7 +132,7 @@ function Rail({ items, back, label, tools }: { items: RailItem[]; back?: { label
 // Phones: the same regions/areas as a row that scrolls sideways, so the listings get the full width.
 function RegionStrip({ items, label }: { items: RailItem[]; label: string }) {
   return (
-    <nav aria-label={label} className="no-scrollbar -mx-3 mb-3 flex gap-2 overflow-x-auto px-3 pb-1 sm:hidden">
+    <nav aria-label={label} className="no-scrollbar -mx-3 mt-3 flex gap-2 overflow-x-auto px-3 pb-1 sm:hidden">
       {items.map((item) => (
         <button
           key={item.key}
@@ -293,12 +295,11 @@ export default function PropertyResults({ properties, corridors, snapshots, cost
 
   // Locations inside a chosen area, when the region has several areas.
   const locChips = area && !singleArea ? localitiesOf((p) => p.corridorId === area.id) : [];
-  const hasHomeRentals = properties.some((p) => p.transaction === 'rent' && p.segment !== 'commercial');
-  const typeChips = TYPE_CHIPS.filter((t) => (t.seg === 'rent' ? hasHomeRentals : true)).map((t) => ({ ...t, count: countWith({ seg: t.seg }) }));
   const saleBudgets = state.seg === '' || state.seg === 'residential' || state.seg === 'plot';
   const budgetId = SALE_BUDGET_CHOICES.find((b) => b.min === state.min && b.max === state.max)?.id ?? 'custom';
-  const chips = extraChips(state, new Map(properties.map((p) => [p.developerId, p.developerName]))).filter((c) => !c.key.startsWith('l-') || state.lens.length > 1);
-  const lensChips = LENSES.map((l) => ({ lens: l, count: countWith({ lens: [l] }) })).filter((l) => l.count > 0);
+  const purpose = purposeOf(state.lens);
+  const chips = extraChips(state, new Map(properties.map((p) => [p.developerId, p.developerName]))).filter((c) => !c.key.startsWith('l-') || (state.lens.length > 0 && !purpose));
+  const purposeChips = PURPOSES.map((p) => ({ ...p, count: countWith({ lens: p.lenses }) })).filter((p) => p.count > 0);
   const toggleApproval = (key: ListingState['approvals'][number]) =>
     update({ approvals: state.approvals.includes(key) ? state.approvals.filter((a) => a !== key) : [...state.approvals, key] });
   const benchmarkCorridor = area?.id ?? (singleArea ? zoneCorridors[0]?.id : undefined);
@@ -325,18 +326,17 @@ export default function PropertyResults({ properties, corridors, snapshots, cost
   ];
 
   const filterFooter = (
-    <div className="flex gap-2">
-      {chips.length > 0 && (
-        <button
-          type="button"
-          onClick={() => update({ ...DEFAULT_LISTING_STATE, zone: state.zone, corridors: state.corridors, loc: state.loc, seg: state.seg, sort: state.sort })}
-          className="btn-secondary"
-        >
-          Clear
-        </button>
-      )}
-      <button type="button" onClick={() => setSheet(false)} className="btn-primary flex-1">
-        Show {results.length} {results.length === 1 ? one : many}
+    <div className="flex items-center gap-3">
+      <button
+        type="button"
+        disabled={!chips.length && !state.lens.length && state.sort === 'relevance'}
+        onClick={() => update({ ...DEFAULT_LISTING_STATE, zone: state.zone, corridors: state.corridors, loc: state.loc })}
+        className="min-h-[48px] flex-1 rounded-[var(--radius)] px-3 text-[15px] font-semibold text-ink-muted transition-colors hover:text-ink disabled:opacity-40"
+      >
+        Clear filters
+      </button>
+      <button type="button" onClick={() => setSheet(false)} className="btn-primary min-h-[48px] flex-1">
+        Apply · {results.length} {results.length === 1 ? one : many}
       </button>
     </div>
   );
@@ -395,7 +395,6 @@ export default function PropertyResults({ properties, corridors, snapshots, cost
 
       <div ref={top} className="min-w-0 flex-1 scroll-mt-[60px] px-3 pb-28 pt-4 sm:px-5 sm:pt-6 lg:px-8 md:pb-20">
         {/* Headline on the left; on wide screens what's around the place fills the right. */}
-        <RegionStrip items={railItems} label={zone ? `Areas in ${zone.name}` : 'Regions'} />
         <div className="lg:flex lg:items-start lg:gap-8">
         <div className="min-w-0 flex-1">
         <div className="hidden sm:block">
@@ -438,24 +437,12 @@ export default function PropertyResults({ properties, corridors, snapshots, cost
         <PlaceSnapshot place={title} guide={guide} className="hidden w-[min(54%,42rem)] shrink-0 lg:block" />
         </div>
 
-        {/* Toolbar: what kind of property, then budget, filters and sort. */}
+        {/* Phones: the region's areas under its name (wider screens have the rail on the left). */}
+        <RegionStrip items={railItems} label={zone ? `Areas in ${zone.name}` : 'Regions'} />
+
+        {/* Toolbar: budget, tech park, sort and the full filter sheet (property type lives there). */}
         <div className="sticky top-[60px] z-20 -mx-3 mt-3 border-b border-line bg-bg/95 px-3 py-2.5 backdrop-blur-md sm:-mx-5 sm:mt-4 sm:px-5 lg:-mx-8 lg:px-8">
-          <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 py-0.5" role="group" aria-label="Property type">
-            {typeChips.map((t) => (
-              <button
-                key={t.label}
-                type="button"
-                aria-pressed={state.seg === t.seg}
-                disabled={!t.count && state.seg !== t.seg}
-                onClick={() => update({ seg: t.seg })}
-                className="chip min-h-[48px] shrink-0 whitespace-nowrap px-3.5 text-sm font-medium disabled:opacity-40 sm:min-h-[40px]"
-              >
-                {t.label}
-                <span className="text-xs text-ink-muted">{t.count}</span>
-              </button>
-            ))}
-          </div>
-          <div className="mt-2 flex items-center gap-2">
+          <div className="flex items-center gap-2">
             {saleBudgets && (
               <Select
                 label="Budget"
@@ -513,7 +500,7 @@ export default function PropertyResults({ properties, corridors, snapshots, cost
               className={`relative inline-flex h-12 w-12 shrink-0 items-center justify-center gap-1.5 rounded-full text-sm font-semibold transition-colors active:scale-[0.96] sm:h-10 sm:w-auto sm:px-4 ${chips.length ? 'bg-ink text-bg' : 'border border-line bg-surface text-ink hover:border-ink/40'}`}
             >
               <SlidersHorizontal className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-              <span className="hidden sm:inline">More filters</span>
+              <span className="hidden sm:inline">Filters</span>
               <span className="sr-only sm:hidden">Filters</span>
               {chips.length > 0 && <span className="absolute -right-1 -top-1 min-w-[18px] rounded-full bg-accent px-1 text-center text-[10px] leading-[18px] text-accent-on sm:static sm:bg-bg/20 sm:px-1.5 sm:text-xs sm:text-bg">{chips.length}</span>}
             </button>
@@ -551,22 +538,21 @@ export default function PropertyResults({ properties, corridors, snapshots, cost
           </div>
         )}
 
-        {lensChips.length > 0 && (
-          <div className="no-scrollbar -mx-1 mt-3 flex items-center gap-2 overflow-x-auto px-1" role="group" aria-label="Buyer lens">
-            <span className="shrink-0 text-2xs font-semibold uppercase tracking-[0.14em] text-ink-muted">For</span>
-            <button type="button" aria-pressed={!state.lens.length} onClick={() => update({ lens: [] })} className="chip min-h-[48px] shrink-0 px-3.5 text-sm sm:min-h-[40px]">
-              Everyone
+        {purposeChips.length > 0 && (
+          <div className="no-scrollbar -mx-1 mt-3 flex items-center gap-2 overflow-x-auto px-1" role="group" aria-label="Buying for">
+            <button type="button" aria-pressed={!state.lens.length} onClick={() => update({ lens: [] })} className="chip min-h-[44px] shrink-0 px-3.5 text-sm sm:min-h-[40px]">
+              All
             </button>
-            {lensChips.map(({ lens, count }) => (
+            {purposeChips.map((p) => (
               <button
-                key={lens}
+                key={p.id}
                 type="button"
-                aria-pressed={state.lens.length === 1 && state.lens[0] === lens}
-                onClick={() => update({ lens: state.lens.length === 1 && state.lens[0] === lens ? [] : [lens] })}
-                className="chip min-h-[48px] shrink-0 whitespace-nowrap px-3.5 text-sm sm:min-h-[40px]"
+                aria-pressed={purpose === p.id}
+                onClick={() => update({ lens: purpose === p.id ? [] : p.lenses })}
+                className="chip min-h-[44px] shrink-0 whitespace-nowrap px-3.5 text-sm sm:min-h-[40px]"
               >
-                {LENS_LABEL[lens]}
-                <span className="text-xs text-ink-muted">{count}</span>
+                {p.label}
+                <span className="text-xs text-ink-muted">{p.count}</span>
               </button>
             ))}
           </div>
@@ -585,7 +571,7 @@ export default function PropertyResults({ properties, corridors, snapshots, cost
             <li>
               <button
                 type="button"
-                onClick={() => update({ ...DEFAULT_LISTING_STATE, zone: state.zone, corridors: state.corridors, loc: state.loc, seg: state.seg, sort: state.sort })}
+                onClick={() => update({ ...DEFAULT_LISTING_STATE, zone: state.zone, corridors: state.corridors, loc: state.loc, sort: state.sort })}
                 className="min-h-[48px] px-2 text-xs font-semibold text-accent-ink hover:underline sm:min-h-[36px]"
               >
                 Clear filters
@@ -673,11 +659,11 @@ export default function PropertyResults({ properties, corridors, snapshots, cost
 
       {/* More filters: a centred card from tablet up, a bottom sheet on phones. */}
       {wide ? (
-        <Modal open={sheet} onOpenChange={setSheet} title="More filters" description="BHK, budget, possession, approvals and more" footer={filterFooter}>
+        <Modal open={sheet} onOpenChange={setSheet} title="Filters" footer={filterFooter} className="h-[min(86vh,640px)]" bodyClassName="flex min-h-0 flex-1 overflow-hidden">
           {sheet && <FilterPanel state={state} update={panelUpdate} corridors={corridors} properties={properties} idPrefix="modal" />}
         </Modal>
       ) : (
-        <Sheet open={sheet} onOpenChange={setSheet} title="More filters" description="BHK, budget, possession, approvals and more" footer={filterFooter}>
+        <Sheet open={sheet} onOpenChange={setSheet} title="Filters" footer={filterFooter} fullHeight bodyClassName="flex min-h-0 flex-1 overflow-hidden border-t border-line">
           <FilterPanel state={state} update={panelUpdate} corridors={corridors} properties={properties} idPrefix="sheet" />
         </Sheet>
       )}

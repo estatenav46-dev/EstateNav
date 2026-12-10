@@ -11,11 +11,13 @@ type Props = {
   children: ReactNode;
   footer?: ReactNode;
   className?: string;
+  /** Replaces the body's padding and scrolling, for content that lays itself out (e.g. side tabs). */
+  bodyClassName?: string;
 };
 
 // Centred dialog card on the native <dialog> element: focus stays inside, Esc and a click on
 // the backdrop close it, and the page behind does not scroll.
-export function Modal({ open, onOpenChange, title, description, children, footer, className = '' }: Props) {
+export function Modal({ open, onOpenChange, title, description, children, footer, className = '', bodyClassName }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const descId = useId();
@@ -52,7 +54,7 @@ export function Modal({ open, onOpenChange, title, description, children, footer
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-5">{children}</div>
+      <div className={bodyClassName ?? "min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-5"}>{children}</div>
       {footer && <div className="shrink-0 border-t border-line bg-surface px-6 py-4">{footer}</div>}
     </dialog>
   );

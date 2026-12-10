@@ -76,6 +76,18 @@ export const SORT_OPTIONS: { value: ListingSort; label: string }[] = [
   { value: 'newest', label: 'Newest' },
 ];
 
+// Why someone is buying. Each purpose stands for a group of the buyer lenses set in the admin.
+export type Purpose = 'stay' | 'invest';
+export const PURPOSES: { id: Purpose; label: string; lenses: Lens[] }[] = [
+  { id: 'stay', label: 'For stay', lenses: ['first-home', 'upgrading', 'senior'] },
+  { id: 'invest', label: 'For investment', lenses: ['investor', 'nri'] },
+];
+/** The purpose a lens filter amounts to, when it is exactly one purpose's lenses. */
+export function purposeOf(lens: Lens[]): Purpose | '' {
+  const set = [...lens].sort().join();
+  return PURPOSES.find((p) => [...p.lenses].sort().join() === set)?.id ?? '';
+}
+
 export function budgetPresets(seg: SearchSegment | '') {
   return seg === 'rent' || seg === 'commercial' ? RENT_BUDGETS : SALE_BUDGETS;
 }
