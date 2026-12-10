@@ -9,23 +9,9 @@ import { whatsAppLink } from '@/lib/contact';
 import { Reveal } from '@/components/Reveal';
 import { SectionHeading } from './SectionHeading';
 
-// Compact tiles: one row on laptops where it fits, even rows otherwise (never 5 + 1).
-// Tailwind needs whole class names.
-const COLS: Record<number, string> = {
-  1: 'grid-cols-1',
-  2: 'grid-cols-2',
-  3: 'grid-cols-3',
-  4: 'grid-cols-2 sm:grid-cols-4',
-  5: 'grid-cols-3 lg:grid-cols-5',
-  6: 'grid-cols-3 lg:grid-cols-6',
-  7: 'grid-cols-3 sm:grid-cols-4',
-  8: 'grid-cols-3 sm:grid-cols-4',
-  9: 'grid-cols-3',
-};
-
 function Direction({ zone }: { zone: Zone }) {
   return (
-    <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/90 text-forest" aria-hidden="true">
+    <span className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-accent-soft text-accent-ink sm:inline-flex" aria-hidden="true">
       {zone.heading == null ? <span className="h-2 w-2 rounded-full bg-current" /> : <ArrowUp className="h-3.5 w-3.5" style={{ transform: `rotate(${zone.heading}deg)` }} />}
     </span>
   );
@@ -44,11 +30,6 @@ export function RegionTiles({ properties, advisorName, whatsapp }: { properties:
     .filter((t) => t.list.length > 0)
     .sort((a, b) => b.list.length - a.list.length);
   if (!tiles.length) return null;
-  const cols = COLS[tiles.length] ?? 'grid-cols-3 lg:grid-cols-6';
-  // One or two regions: a compact card with a modest photo beside the details, so a lone
-  // region never turns into a full-width poster.
-  const compact = tiles.length <= 2;
-
   return (
     <section id="regions" aria-labelledby="regions-title" className="mx-auto max-w-container scroll-mt-24 px-4 pt-12 sm:px-6 sm:pt-14 lg:px-8 lg:pt-16">
       <SectionHeading
@@ -65,54 +46,48 @@ export function RegionTiles({ properties, advisorName, whatsapp }: { properties:
         }
       />
 
-      {/* Every region at once, small: three across on phones, one row on laptops. */}
-      <ul className={`mt-5 grid ${compact ? 'gap-x-3 gap-y-5 sm:gap-x-5' : 'gap-x-2.5 gap-y-4 sm:gap-x-4 sm:gap-y-5'} sm:mt-6 ${cols}`}>
+      {/* Same card as "Live close to where you work": two across on phones, four on laptops. */}
+      <ul className="mt-6 grid grid-cols-2 gap-2.5 sm:mt-7 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
         {tiles.map(({ zone, list, from, areas }, i) => (
-          <Reveal as="li" key={zone.id} index={i} variant="zoom" className="min-w-0">
+          <Reveal as="li" key={zone.id} index={i} className="min-w-0">
             <Link
               href={`/properties?zone=${zone.id}`}
               data-track="region"
               data-track-zone={zone.id}
-              className={`group flex h-full flex-col rounded-card outline-offset-4 ${compact ? 'sm:flex-row sm:items-stretch sm:gap-6 sm:rounded-card sm:border sm:border-line sm:bg-surface sm:p-3 sm:pr-6' : ''}`}
+              className="lift group flex h-full flex-col rounded-card border border-line bg-surface p-2.5 sm:p-3"
             >
-              <span className={`relative block overflow-hidden rounded-card bg-forest ${compact ? 'aspect-[16/10] sm:aspect-auto sm:h-44 sm:w-[min(40%,17rem)] sm:shrink-0 sm:rounded-[12px]' : 'aspect-[4/3] rounded-[14px]'}`}>
+              <span className="relative block aspect-[16/9] overflow-hidden rounded-[12px] bg-forest">
                 {list[0]?.media.cover && (
-                  <Image src={list[0].media.cover.url} alt="" fill sizes={compact ? '(min-width: 640px) 320px, 100vw' : '(min-width: 1024px) 220px, 33vw'} quality={60} className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
+                  <Image src={list[0].media.cover.url} alt="" fill sizes="(min-width: 1024px) 22vw, (min-width: 640px) 30vw, 46vw" quality={55} className="lift-photo object-cover" />
                 )}
-                <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-transparent" />
-                <span className="absolute left-1.5 top-1.5 rounded-full bg-black/50 px-1.5 py-0.5 text-[10px] font-semibold text-white ring-1 ring-white/20 backdrop-blur-sm sm:left-2.5 sm:top-2.5 sm:px-2 sm:text-[11px]">
+                <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
+                <span className="absolute bottom-2 left-2 rounded-full bg-black/45 px-2 py-0.5 text-[10px] font-semibold text-white ring-1 ring-white/20 backdrop-blur-sm sm:text-[11px]">
                   {list.length} {list.length === 1 ? 'project' : 'projects'}
                 </span>
-                <span className="absolute right-2.5 top-2.5 hidden sm:block">
-                  <Direction zone={zone} />
-                </span>
               </span>
-              <span className={`flex min-w-0 flex-1 flex-col ${compact ? 'pt-2.5 sm:justify-center sm:py-2 sm:pt-4' : 'pt-2'}`}>
-                <span className={`flex flex-col gap-0.5 ${compact ? 'sm:flex-row sm:items-baseline sm:justify-between sm:gap-3' : ''}`}>
-                  <span className={`truncate font-serif leading-tight transition-colors group-hover:text-accent-ink ${compact ? 'text-[1.15rem] sm:text-[1.35rem]' : 'text-[1rem] sm:text-[1.1rem]'}`}>{zone.short}</span>
-                  {from && (
-                    <span className={`shrink-0 text-ink-muted ${compact ? 'text-xs sm:text-sm' : 'text-[11px] sm:text-xs'}`}>
-                      from <span className="tabular font-semibold text-ink">{formatINR(from)}</span>
-                    </span>
+              <span className="flex min-w-0 flex-1 flex-col px-1 pt-2.5 sm:pt-3">
+                <span className="flex items-start gap-2">
+                  <Direction zone={zone} />
+                  <span className="min-w-0">
+                    <span className="block text-sm font-semibold leading-tight transition-colors group-hover:text-accent-ink sm:text-[0.95rem]">{zone.name}</span>
+                    <span className="mt-0.5 block truncate text-xs text-ink-muted">{zone.areas}</span>
+                  </span>
+                </span>
+                <span className="mt-2 hidden truncate border-t border-line pt-2 text-xs text-ink-muted sm:block">
+                  {from ? (
+                    <>
+                      From <span className="font-medium text-ink">{formatINR(from)}</span> · {areas} {areas === 1 ? 'area' : 'areas'}
+                    </>
+                  ) : (
+                    <>
+                      {areas} {areas === 1 ? 'area' : 'areas'}
+                    </>
                   )}
                 </span>
-                <span className={`mt-1 line-clamp-1 text-ink-muted ${compact ? 'text-xs sm:text-sm' : 'hidden text-xs sm:block'}`}>{zone.areas}</span>
-                {compact && (
-                <>
-                <span className="mt-2.5 hidden border-t border-line pt-2.5 text-sm text-ink sm:line-clamp-2">
-                  {list.slice(0, 2).map((p) => p.title).join(' · ')}
-                  {list.length > 2 && <span className="text-ink-muted"> · +{list.length - 2} more</span>}
+                {from && <span className="mt-1 text-xs text-ink-muted sm:hidden">from <span className="font-medium text-ink">{formatINR(from)}</span></span>}
+                <span className="mt-auto inline-flex items-center gap-1 pt-2 text-xs font-semibold text-accent-ink sm:text-sm">
+                  Explore {zone.short} <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                 </span>
-                <span className="mt-auto hidden items-center justify-between pt-3 text-sm sm:flex">
-                  <span className="text-ink-muted">
-                    {areas} {areas === 1 ? 'area' : 'areas'}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 font-semibold text-accent-ink">
-                    Explore {zone.short} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-                  </span>
-                </span>
-                </>
-                )}
               </span>
             </Link>
           </Reveal>
