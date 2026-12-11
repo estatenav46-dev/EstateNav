@@ -145,7 +145,7 @@ export function faqJsonLd(faqs: { q: string; a: string }[]) {
 /** Site name and organisation for the knowledge panel and AI engines (on every page). */
 export function siteJsonLd(settings: SiteSettings) {
   return [
-    { '@context': 'https://schema.org', '@type': 'WebSite', name: 'EstateNav', alternateName: ['EstateNav Bengaluru', 'estatenav.in'], url: `${SITE_URL}/`, inLanguage: 'en-IN' },
+    { '@context': 'https://schema.org', '@type': 'WebSite', name: 'EstateNav', alternateName: 'EstateNav Bengaluru', url: `${SITE_URL}/`, inLanguage: 'en-IN' },
     {
       '@context': 'https://schema.org',
       '@type': 'Organization',
