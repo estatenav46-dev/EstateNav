@@ -1,12 +1,17 @@
 import type { Metadata } from 'next';
+import { pageOpenGraph } from '@/lib/seo';
 import Link from 'next/link';
 import { LegalPage, LegalSection } from '@/components/legal/LegalPage';
 import { getSettings } from '@/lib/data/cached';
 
+const title = 'Terms of use';
+const description = 'The terms for using EstateNav: what our listings are, what to verify before you buy, and how enquiries work.';
+
 export const metadata: Metadata = {
-  title: 'Terms of use',
-  description: 'The terms for using EstateNav: what our listings are, what to verify before you buy, and how enquiries work.',
+  title,
+  description,
   alternates: { canonical: '/terms' },
+  openGraph: pageOpenGraph('/terms', title, description),
 };
 
 export default async function TermsPage() {

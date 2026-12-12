@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { corridors, properties, variant } from '../fixtures';
-import { breadcrumbJsonLd, faqJsonLd, propertyBreadcrumbs, propertyFaqs, propertyJsonLd, propertyPlaceJsonLd, propertySeo, siteJsonLd } from '@/lib/seo';
+import { breadcrumbJsonLd, faqJsonLd, propertyBreadcrumbs, propertyFaqs, propertyJsonLd, propertyListingJsonLd, propertyPlaceJsonLd, propertySeo, siteJsonLd } from '@/lib/seo';
 import { seedSettings } from '@/lib/data/adapters/mock/seed';
 
 describe('property titles and descriptions', () => {
@@ -34,9 +34,20 @@ describe('property titles and descriptions', () => {
 });
 
 describe('structured data', () => {
-  it('drops offers when the price is on request', () => {
-    expect(propertyJsonLd(variant({ priceOnRequest: true }))).not.toHaveProperty('offers');
+  it('leaves out the Product and its offers when the price is on request', () => {
+    // A Product without offers, reviews or ratings is an error in Google Search Console.
+    expect(propertyJsonLd(variant({ priceOnRequest: true }))).toBeNull();
     expect(propertyJsonLd(variant({ priceOnRequest: false }))).toHaveProperty('offers.lowPrice');
+    expect(propertyListingJsonLd(variant({ priceOnRequest: true }))).not.toHaveProperty('offers');
+    expect(propertyListingJsonLd(variant({ priceOnRequest: false }))).toHaveProperty('offers.lowPrice');
+  });
+
+  it('links the listing, its place and the organisation by @id', () => {
+    const listing = propertyListingJsonLd(variant({}));
+    const place = propertyPlaceJsonLd(variant({}));
+    expect(listing.about['@id']).toBe(place['@id']);
+    expect(listing.provider['@id']).toBe(siteJsonLd(seedSettings)[1]['@id']);
+    expect(siteJsonLd(seedSettings)[1].sameAs?.length).toBeGreaterThan(0);
   });
 
   it('adds the map pin only when the listing has one', () => {

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArrowUpRight, Facebook, Instagram, Linkedin, MessageCircle, Phone, ShieldCheck, Youtube } from 'lucide-react';
 import type { Corridor, SiteSettings } from '@/lib/data/types';
 import { whatsAppLink } from '@/lib/contact';
+import { SOCIAL_PROFILES } from '@/lib/site';
 import { ZONES } from '@/lib/regions';
 import { CookieSettingsLink } from '@/components/privacy/CookieSettingsLink';
 import { XLogo } from '@/components/ui/XLogo';
@@ -19,11 +20,11 @@ const TYPES = [
 ];
 
 const SOCIALS = [
-  { label: 'Instagram', href: 'https://www.instagram.com/estatenav/', Icon: Instagram, size: 'h-[18px] w-[18px]' },
-  { label: 'YouTube', href: 'https://www.youtube.com/@EstateNav', Icon: Youtube, size: 'h-[18px] w-[18px]' },
-  { label: 'Facebook', href: 'https://www.facebook.com/profile.php?id=61596448070367', Icon: Facebook, size: 'h-[18px] w-[18px]' },
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/company/144123311/', Icon: Linkedin, size: 'h-[18px] w-[18px]' },
-  { label: 'X', href: 'https://x.com/EstateNAV', Icon: XLogo, size: 'h-[15px] w-[15px]' },
+  { label: 'Instagram', href: SOCIAL_PROFILES.instagram, Icon: Instagram, size: 'h-[18px] w-[18px]' },
+  { label: 'YouTube', href: SOCIAL_PROFILES.youtube, Icon: Youtube, size: 'h-[18px] w-[18px]' },
+  { label: 'Facebook', href: SOCIAL_PROFILES.facebook, Icon: Facebook, size: 'h-[18px] w-[18px]' },
+  { label: 'LinkedIn', href: SOCIAL_PROFILES.linkedin, Icon: Linkedin, size: 'h-[18px] w-[18px]' },
+  { label: 'X', href: SOCIAL_PROFILES.x, Icon: XLogo, size: 'h-[15px] w-[15px]' },
 ];
 
 export type FooterSearch = { label: string; path: string };

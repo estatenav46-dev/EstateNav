@@ -14,7 +14,9 @@ async function load() {
 
 export async function generateMetadata(): Promise<Metadata> {
   const { page } = await load();
-  const meta = { ...landingMetadata(page), title: 'Property in Bangalore: new flats, plots & offices by area' };
+  const base = landingMetadata(page);
+  const title = 'Property in Bangalore: new flats, plots & offices by area';
+  const meta: Metadata = { ...base, title, openGraph: { ...base.openGraph, title } };
   // An empty hub is not worth indexing; it becomes indexable with the first published listing.
   return page.listings.length ? meta : { ...meta, robots: { index: false, follow: true } };
 }

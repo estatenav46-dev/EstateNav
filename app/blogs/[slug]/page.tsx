@@ -13,8 +13,8 @@ import { ExploreCard } from '@/components/explore/ExploreCard';
 import { getListingCards, getPublishedBlogs, getSettings } from '@/lib/data/cached';
 import { blogDate, coverRatio, suggestedPosts } from '@/lib/blog';
 import { whatsAppLink } from '@/lib/contact';
-import { breadcrumbJsonLd } from '@/lib/seo';
-import { absoluteUrl } from '@/lib/site';
+import { breadcrumbJsonLd, pageOpenGraph } from '@/lib/seo';
+import { absoluteUrl, ORG_ID } from '@/lib/site';
 
 export const revalidate = 3600;
 
@@ -36,22 +36,21 @@ async function findPost(slug: string) {
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const { post } = await findPost(params.slug);
-  if (!post) return { title: 'Article not found' };
+  // Not found here, before the page streams, so the response is a real 404 (not a soft 404).
+  if (!post) notFound();
   const title = post.seo.title || post.title;
   const description = post.seo.description || post.excerpt;
   return {
     title: { absolute: `${title} | EstateNav` },
     description,
     alternates: { canonical: `/blogs/${post.slug}` },
-    openGraph: {
+    openGraph: pageOpenGraph(`/blogs/${post.slug}`, title, description, {
       type: 'article',
-      title,
-      description,
       publishedTime: post.publishedAt ?? undefined,
       modifiedTime: post.updatedAt,
       authors: [publicAuthor(post.author).name],
-      images: post.cover ? [{ url: post.cover.url, alt: post.cover.alt }] : undefined,
-    },
+      images: post.cover ? [{ url: post.cover.url, alt: post.cover.alt, width: post.cover.width, height: post.cover.height }] : undefined,
+    }),
   };
 }
 
@@ -83,8 +82,11 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
           datePublished: post.publishedAt,
           dateModified: post.updatedAt,
           author: { '@type': publicAuthor(post.author).name === 'EstateNav Advisory' ? 'Organization' : 'Person', name: publicAuthor(post.author).name },
-          publisher: { '@type': 'Organization', name: 'EstateNav', logo: { '@type': 'ImageObject', url: absoluteUrl('/logo.png') } },
+          publisher: { '@type': 'Organization', '@id': ORG_ID, name: 'EstateNav', logo: { '@type': 'ImageObject', url: absoluteUrl('/logo.png') } },
           mainEntityOfPage: url,
+          url,
+          inLanguage: 'en-IN',
+          articleSection: post.category || undefined,
           keywords: post.tags.join(', ') || undefined,
         }}
       />

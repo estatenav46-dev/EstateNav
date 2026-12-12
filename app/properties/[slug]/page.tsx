@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import PropertyDetail from './PropertyDetail';
 import { JsonLd } from '@/components/ui/JsonLd';
 import { getCorridors, getDevelopers, getListingCards, getOfficeHubs, getPublishedProperty, getSettings } from '@/lib/data/cached';
-import { breadcrumbJsonLd, faqJsonLd, propertyBreadcrumbs, propertyFaqs, propertyJsonLd, propertyPlaceJsonLd, propertySeo } from '@/lib/seo';
+import { breadcrumbJsonLd, faqJsonLd, pageOpenGraph, propertyBreadcrumbs, propertyFaqs, propertyJsonLd, propertyListingJsonLd, propertyPlaceJsonLd, propertySeo } from '@/lib/seo';
 import { similarProperties } from '@/lib/similar';
 
 export const revalidate = 3600;
@@ -28,7 +28,9 @@ export async function generateMetadata({ params }: { params: { slug: string } })
     title: { absolute: `${title} | EstateNav` },
     description,
     alternates: { canonical: `/properties/${property.slug}` },
-    openGraph: { title, description, type: 'website', url: `/properties/${property.slug}`, images: [{ url: property.media.cover.url, alt: property.media.cover.alt }] },
+    openGraph: pageOpenGraph(`/properties/${property.slug}`, title, description, {
+      images: [{ url: property.media.cover.url, alt: property.media.cover.alt, width: property.media.cover.width, height: property.media.cover.height }],
+    }),
   };
 }
 
@@ -45,7 +47,9 @@ export default async function PropertyPage({ params }: { params: { slug: string 
 
   return (
     <>
-      <JsonLd data={[propertyJsonLd(property), propertyPlaceJsonLd(property), faqJsonLd(propertyFaqs(property)), breadcrumbJsonLd(propertyBreadcrumbs(property, corridors))]} />
+      <JsonLd
+        data={[propertyListingJsonLd(property), propertyJsonLd(property), propertyPlaceJsonLd(property), faqJsonLd(propertyFaqs(property)), breadcrumbJsonLd(propertyBreadcrumbs(property, corridors))].filter(Boolean)}
+      />
       <PropertyDetail
         property={property}
         developer={developers.find((d) => d.id === property.developerId) ?? null}

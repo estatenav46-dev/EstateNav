@@ -1,13 +1,18 @@
 import type { Metadata } from 'next';
 import PropertyResults from './PropertyResults';
 import { getCorridors, getMarketSnapshots, getListingCards, getSettings } from '@/lib/data/cached';
+import { pageOpenGraph } from '@/lib/seo';
 
 export const revalidate = 3600;
 
+const title = 'Bengaluru property listings';
+const description = 'Filter verified Bengaluru homes, plots and workspaces by corridor, BHK, budget, possession and approvals — direct-developer pricing, zero buyer brokerage.';
+
 export const metadata: Metadata = {
-  title: 'Bengaluru property listings',
-  description: 'Filter verified Bengaluru homes, plots and workspaces by corridor, BHK, budget, possession and approvals — direct-developer pricing, zero buyer brokerage.',
+  title,
+  description,
   alternates: { canonical: '/properties' },
+  openGraph: pageOpenGraph('/properties', title, description),
 };
 
 

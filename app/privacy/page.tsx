@@ -1,12 +1,17 @@
 import type { Metadata } from 'next';
+import { pageOpenGraph } from '@/lib/seo';
 import { LegalPage, LegalSection } from '@/components/legal/LegalPage';
 import { CookieSettingsLink } from '@/components/privacy/CookieSettingsLink';
 import { getSettings } from '@/lib/data/cached';
 
+const title = 'Privacy policy';
+const description = 'What EstateNav collects when you browse, enquire or sign in, who handles it, and how to see, correct or delete it.';
+
 export const metadata: Metadata = {
-  title: 'Privacy policy',
-  description: 'What EstateNav collects when you browse, enquire or sign in, who handles it, and how to see, correct or delete it.',
+  title,
+  description,
   alternates: { canonical: '/privacy' },
+  openGraph: pageOpenGraph('/privacy', title, description),
 };
 
 // Describes what the code does today. Update it when a form, cookie or outside service changes.

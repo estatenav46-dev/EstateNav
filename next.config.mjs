@@ -44,8 +44,14 @@ const nextConfig = {
             key: 'Cross-Origin-Opener-Policy',
             value: 'same-origin-allow-popups',
           },
+          // Vercel preview deployments must never be indexed (production is VERCEL_ENV=production).
+          ...(process.env.VERCEL && process.env.VERCEL_ENV !== 'production' ? [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] : []),
         ],
       },
+      // The llms.txt files are maps for AI assistants, not pages for people: crawlers still read
+      // them, but they are kept out of search results so they never compete with the real pages.
+      { source: '/llms.txt', headers: [{ key: 'X-Robots-Tag', value: 'noindex' }] },
+      { source: '/llms-full.txt', headers: [{ key: 'X-Robots-Tag', value: 'noindex' }] },
     ];
   },
 };

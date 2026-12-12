@@ -33,7 +33,7 @@ import { WhatsAppFloat } from '@/components/contact/WhatsAppFloat';
 import { Assistant } from '@/components/assistant/Assistant';
 import { getCorridors, getDataVersion, getListingCards, getSettings } from '@/lib/data/cached';
 import { LiveRefresh } from '@/components/layout/LiveRefresh';
-import { SITE_URL } from '@/lib/site';
+import { INDEXABLE, SITE_URL, X_HANDLE } from '@/lib/site';
 
 // Geist (SIL OFL, see app/fonts/LICENSE-Geist.txt), subset to Latin plus ₹ to keep the preload small.
 const sans = localFont({ src: './fonts/Geist-Latin.woff2', variable: '--font-geist-sans', weight: '100 900', display: 'swap' });
@@ -56,9 +56,18 @@ export const metadata: Metadata = {
     locale: 'en_IN',
     type: 'website',
   },
+  // Pages that set no openGraph of their own reuse their title and description here (Next.js
+  // fills twitter:title/description/image from Open Graph).
+  twitter: { card: 'summary_large_image', site: X_HANDLE },
+  applicationName: 'EstateNav',
+  category: 'real estate',
   // Local signals for regional search engines (Google ignores these; Bing and others read them).
-  other: { 'geo.region': 'IN-KA', 'geo.placename': 'Bengaluru' },
-  robots: { index: true, follow: true },
+  other: { 'geo.region': 'IN-KA', 'geo.placename': 'Bengaluru', 'geo.position': '12.9716;77.5946', ICBM: '12.9716, 77.5946' },
+  // Large image previews and full snippets help Google Discover and AI answers quote the pages.
+  // Vercel preview deployments are never indexed (see INDEXABLE).
+  robots: INDEXABLE
+    ? { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 } }
+    : { index: false, follow: false },
   icons: { icon: [{ url: '/favicon.ico', sizes: 'any' }, { url: '/icon-512.png', type: 'image/png', sizes: '512x512' }], apple: '/apple-icon.png' },
 };
 

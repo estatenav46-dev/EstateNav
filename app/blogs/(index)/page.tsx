@@ -7,13 +7,17 @@ import { BlogCard } from '@/components/blog/BlogCard';
 import { BlogCarousel } from '@/components/blog/BlogCarousel';
 import { getPublishedBlogs } from '@/lib/data/cached';
 import { featuredPosts } from '@/lib/blog';
-import { breadcrumbJsonLd } from '@/lib/seo';
+import { breadcrumbJsonLd, pageOpenGraph } from '@/lib/seo';
 import { absoluteUrl } from '@/lib/site';
 
+const title = 'Blog: Bengaluru property guides and market notes';
+const description = 'Plain-language guides on buying a home in Bengaluru: K-RERA checks, Khata and approvals, home loans, locality guides and project spotlights from EstateNav.';
+
 export const metadata: Metadata = {
-  title: 'Blog: Bengaluru property guides and market notes',
-  description: 'Plain-language guides on buying a home in Bengaluru: K-RERA checks, Khata and approvals, home loans, locality guides and project spotlights from EstateNav.',
+  title,
+  description,
   alternates: { canonical: '/blogs' },
+  openGraph: pageOpenGraph('/blogs', title, description),
 };
 
 export default async function BlogsPage({ searchParams }: { searchParams: { category?: string } }) {

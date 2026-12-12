@@ -20,9 +20,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: p.filter ? (p.place.kind === 'city' ? 0.8 : 0.7) : 0.8,
     })),
     ...properties.map((p) => ({ url: `${SITE_URL}/properties/${p.slug}`, lastModified: p.updatedAt, changeFrequency: 'weekly' as const, priority: 0.9 })),
-    { url: `${SITE_URL}/blogs`, changeFrequency: 'weekly', priority: 0.6 },
+    { url: `${SITE_URL}/blogs`, lastModified: posts[0]?.updatedAt, changeFrequency: 'weekly', priority: 0.6 },
     ...posts.map((p) => ({ url: `${SITE_URL}/blogs/${p.slug}`, lastModified: p.updatedAt, changeFrequency: 'monthly' as const, priority: 0.6 })),
     { url: `${SITE_URL}/contact`, changeFrequency: 'monthly', priority: 0.4 },
+    { url: `${SITE_URL}/contact?intent=list-property`, changeFrequency: 'monthly', priority: 0.4 },
     { url: `${SITE_URL}/privacy`, changeFrequency: 'yearly', priority: 0.2 },
     { url: `${SITE_URL}/terms`, changeFrequency: 'yearly', priority: 0.2 },
   ];

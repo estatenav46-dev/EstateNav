@@ -7,21 +7,17 @@ import { JsonLd } from '@/components/ui/JsonLd';
 import { getCorridors, getPublishedProperty, getSettings } from '@/lib/data/cached';
 import type { EnquiryIntent } from '@/lib/data/types';
 import { LIST_PROPERTY_MESSAGE, listPropertyWhatsApp, whatsAppLink } from '@/lib/contact';
-import { realEstateAgentJsonLd } from '@/lib/seo';
+import { pageOpenGraph, realEstateAgentJsonLd } from '@/lib/seo';
 
 export function generateMetadata({ searchParams }: { searchParams: { intent?: string } }): Metadata {
   if (searchParams.intent === 'list-property') {
-    return {
-      title: 'List your property in Bangalore',
-      description: 'Selling or renting out a flat, plot or office in Bengaluru? Share the details with EstateNav and an advisor will call you back.',
-      alternates: { canonical: '/contact?intent=list-property' },
-    };
+    const title = 'List your property in Bangalore';
+    const description = 'Selling or renting out a flat, plot or office in Bengaluru? Share the details with EstateNav and an advisor will call you back.';
+    return { title, description, alternates: { canonical: '/contact?intent=list-property' }, openGraph: pageOpenGraph('/contact?intent=list-property', title, description) };
   }
-  return {
-    title: 'Contact the advisor',
-    description: 'Schedule a site visit, get a developer price sheet or ask about home loans with EstateNav, a K-RERA registered advisory.',
-    alternates: { canonical: '/contact' },
-  };
+  const title = 'Contact the advisor';
+  const description = 'Schedule a site visit, get a developer price sheet or ask about home loans with EstateNav, a K-RERA registered advisory.';
+  return { title, description, alternates: { canonical: '/contact' }, openGraph: pageOpenGraph('/contact', title, description) };
 }
 
 const INTENTS: EnquiryIntent[] = ['site-visit', 'price-sheet', 'loan-help', 'general'];
