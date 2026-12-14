@@ -8,7 +8,7 @@ import { PropertyActions } from '@/components/property/PropertyActions';
 import { ReraRow, StatusChip } from '@/components/property/PropertyCard';
 import { zoneById, zoneOfCorridor } from '@/lib/regions';
 import { propertyBreadcrumbs, propertyFaqs } from '@/lib/seo';
-import { activeOffer, priceLabel, rateLabel, sizeLabel } from '@/lib/property';
+import { activeOffer, priceLabel, rateLabel, shortPriceNote, sizeLabel } from '@/lib/property';
 import { NEARBY_CATEGORY_LABEL, NEARBY_GROUPS, PROPERTY_TYPE_LABEL, groupAmenities } from '@/lib/listingMeta';
 import type { SimilarMatch } from '@/lib/similar';
 import { ExploreCard } from '@/components/explore/ExploreCard';
@@ -151,6 +151,8 @@ export default function PropertyDetail({ property, developer, corridors, hubs, s
   const plans = [...(property.media.masterPlan ? [property.media.masterPlan] : []), ...property.media.floorPlans];
   const photos = property.media.gallery.length ? property.media.gallery : [property.media.cover];
   const rate = rateLabel(property);
+  // Under the price: the rate and the note in a few words; the full note is in the tooltip and the price footnotes.
+  const note = property.priceOnRequest ? '' : shortPriceNote(property.priceNote);
 
   return (
     <main id="main" className="mx-auto max-w-container px-4 pb-24 pt-4 sm:px-6 sm:pt-6 lg:px-8 lg:pb-16">
@@ -162,8 +164,8 @@ export default function PropertyDetail({ property, developer, corridors, hubs, s
 
       {/* Phones see the photos first, then the name, price and key facts; larger screens lead with the name. */}
       <div className="flex flex-col">
-      <header className="mt-4 flex flex-col gap-3 sm:gap-4 md:flex-row md:items-end md:justify-between md:gap-10">
-        <div className="min-w-0">
+      <header className="mt-4 flex flex-col gap-3 sm:gap-4 md:flex-row md:items-end md:justify-between md:gap-8">
+        <div className="min-w-0 md:flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <StatusChip property={property} className="border border-line" />
             {offer && (
@@ -175,20 +177,23 @@ export default function PropertyDetail({ property, developer, corridors, hubs, s
             )}
           </div>
           <h1 className="mt-2.5 font-serif text-[1.85rem] leading-[1.08] sm:mt-3 sm:text-[2.4rem] lg:text-[2.6rem]">{property.title}</h1>
-          <p className="mt-1.5 flex items-start gap-1.5 text-sm text-ink-muted sm:mt-2 sm:text-[0.95rem]">
+          <p className="mt-1.5 flex max-w-3xl items-start gap-1.5 text-sm text-ink-muted sm:mt-2 sm:text-[0.95rem]">
             <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-accent-ink" aria-hidden="true" />
             <span>
-              {[property.locality, property.corridorName, property.developerName && `by ${property.developerName}`].filter(Boolean).join(' · ')}
+              {[property.locality, property.corridorName].filter(Boolean).join(' · ')}
+              {property.developerName && <span className="whitespace-nowrap"> · by {property.developerName}</span>}
             </span>
           </p>
         </div>
-        <div className="shrink-0 md:text-right">
+        <div className="md:max-w-[22rem] md:shrink-0 md:text-right">
           <p className="tabular text-[1.5rem] font-semibold leading-tight tracking-[-0.02em] sm:text-[1.9rem]">
             {priceLabel(property)}
             {!property.priceOnRequest && <sup className="ml-0.5 text-sm text-brass">*</sup>}
           </p>
-          {(rate || (property.priceNote && !property.priceOnRequest)) && (
-            <p className="mt-0.5 text-sm text-ink-muted">{[rate, property.priceOnRequest ? null : property.priceNote].filter(Boolean).join(' · ')}</p>
+          {(rate || note) && (
+            <p className="mt-0.5 text-sm text-ink-muted" title={property.priceOnRequest ? undefined : property.priceNote || undefined}>
+              {[rate, note].filter(Boolean).join(' · ')}
+            </p>
           )}
           <ReraRow property={property} className="mt-1.5 md:justify-end" />
           {/* The project's own enquiry, visible as soon as the page opens (phones have it in the bottom bar). */}

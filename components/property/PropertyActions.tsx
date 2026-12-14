@@ -4,7 +4,7 @@ import { ArrowLeftRight, CalendarDays, FileText } from 'lucide-react';
 import type { Property, SiteSettings } from '@/lib/data/types';
 import dynamic from 'next/dynamic';
 import { LazySheet as Sheet } from '@/components/ui/LazySheet';
-import { priceLabel, rateLabel } from '@/lib/property';
+import { priceLabel, rateLabel, shortPriceNote } from '@/lib/property';
 import { projectEnquiryLink } from '@/lib/contact';
 import { enquiryFromProperty } from '@/lib/enquiry';
 import { WhatsAppGlyph } from '@/components/contact/WhatsAppGlyph';
@@ -52,8 +52,10 @@ export function PropertyActions({ property, settings, advisorCard, canCompare = 
               {priceLabel(property)}
               {!property.priceOnRequest && <sup className="ml-0.5 text-sm text-brass">*</sup>}
             </p>
-            {(rate || property.priceNote) && (
-              <p className="mt-1 text-sm text-ink-muted">{[rate, property.priceOnRequest ? null : property.priceNote].filter(Boolean).join(' · ')}</p>
+            {(rate || (!property.priceOnRequest && property.priceNote)) && (
+              <p className="mt-1 text-sm text-ink-muted" title={property.priceOnRequest ? undefined : property.priceNote || undefined}>
+                {[rate, property.priceOnRequest ? null : shortPriceNote(property.priceNote)].filter(Boolean).join(' · ')}
+              </p>
             )}
             <div className="mt-5 grid gap-2">
               <a href={whatsapp} target="_blank" rel="noopener noreferrer" data-track="cta" data-track-kind="whatsapp-project" className="btn-whatsapp min-h-[48px] w-full">

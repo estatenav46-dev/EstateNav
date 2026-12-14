@@ -143,3 +143,19 @@ export function scaleFacts(property: Property): string[] {
     f.towers ? `${f.towers} ${f.towers === 1 ? 'tower' : 'towers'}` : null,
   ].filter((v): v is string => Boolean(v));
 }
+
+/**
+ * The price note in a few words, for the line under a price (the full note stays in the price
+ * footnotes and the tooltip). "Price = plot sale value at ₹10,500 per sq.ft. All-inclusive = sale
+ * value + maintenance, corpus … and 18% GST" becomes "+ GST & other charges".
+ */
+export function shortPriceNote(note: string | null | undefined): string {
+  const text = (note ?? '').replace(/\s+/g, ' ').trim();
+  if (!text) return '';
+  const lower = text.toLowerCase();
+  if (/^(all[- ]?inclusive|inclusive of|incl\.? (of )?all)/.test(lower)) return 'All-inclusive price';
+  if (/\bgst\b|charges|registration|stamp|additional|corpus|maintenance|excl/.test(lower)) return '+ GST & other charges';
+  const first = text.split(/[.;:(—–]| - /)[0].trim();
+  const words = first.split(' ').filter(Boolean);
+  return words.length <= 5 ? first : `${words.slice(0, 4).join(' ')}…`;
+}
