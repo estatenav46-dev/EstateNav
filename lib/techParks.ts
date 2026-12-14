@@ -150,7 +150,7 @@ export type ParkMatch = {
 
 const normalise = (text: string) => ` ${text.toLowerCase().replace(/[^a-z0-9&]+/g, ' ').trim()} `;
 
-function haversineKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
+export function haversineKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
   const rad = (d: number) => (d * Math.PI) / 180;
   const dLat = rad(b.lat - a.lat);
   const dLng = rad(b.lng - a.lng);

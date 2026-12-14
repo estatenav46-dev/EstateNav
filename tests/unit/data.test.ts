@@ -73,15 +73,34 @@ describe('similar homes', () => {
     expect(similarProperties(properties[0], [properties[0]])).toEqual([]);
   });
 
-  it('ranks listings by how close their price is before area or BHK', () => {
-    const base = properties.find((p) => !p.priceOnRequest && p.priceMin > 0)!;
+  it('ranks listings by location first, then by how close the price is', () => {
+    const base = { ...properties.find((p) => !p.priceOnRequest && p.priceMin > 0)!, geo: null };
+    const kin = { segment: base.segment, transaction: base.transaction, priceOnRequest: false, featured: false, geo: null };
+    // Same area, but 40% dearer.
+    const sameArea = { ...base, ...kin, id: 'same-area', slug: 'same-area', locality: 'Another locality', priceMin: Math.round(base.priceMin * 1.4), priceMax: null };
+    // Same area and locality, at nearly the same price.
+    const sameLocality = { ...base, ...kin, id: 'same-locality', slug: 'same-locality', priceMin: Math.round(base.priceMin * 1.05), priceMax: null };
+    // Another part of the city at exactly the same price.
+    const farSamePrice = { ...base, ...kin, id: 'far', slug: 'far', corridorId: 'elsewhere-area', locality: 'Far away', priceMin: base.priceMin, priceMax: null };
+    // Same area, two prices: the closer price comes first.
+    const sameAreaCloser = { ...base, ...kin, id: 'same-area-closer', slug: 'same-area-closer', locality: 'Another locality', priceMin: Math.round(base.priceMin * 1.1), priceMax: null };
+    const order = similarProperties(base, [base, farSamePrice, sameArea, sameAreaCloser, sameLocality]).map((m) => m.property.id);
+    expect(order).toEqual(['same-locality', 'same-area-closer', 'same-area', 'far']);
+    expect(similarProperties(base, [base, sameLocality])[0].reasons.slice(0, 2)).toEqual(['Same locality', 'Similar price']);
+  });
+
+  it('counts a listing a few km away on the map as nearby, whatever its area is called', () => {
+    const base = { ...properties.find((p) => !p.priceOnRequest && p.priceMin > 0)!, geo: { lat: 12.97, lng: 77.75 } };
     const kin = { segment: base.segment, transaction: base.transaction, priceOnRequest: false, featured: false };
-    // Same area and BHK, but three times the price.
-    const pricey = { ...base, ...kin, id: 'pricey', slug: 'pricey', priceMin: base.priceMin * 3, priceMax: null };
-    // Another area and other BHK, but within 10% of the price.
-    const close = { ...base, ...kin, id: 'close', slug: 'close', corridorId: 'elsewhere-area', bhkOptions: [9], priceMin: Math.round(base.priceMin * 1.1), priceMax: null };
-    const order = similarProperties(base, [base, pricey, close]).map((m) => m.property.id);
-    expect(order[0]).toBe('close');
-    expect(similarProperties(base, [base, close])[0].reasons[0]).toBe('Similar price');
+    const nextDoor = { ...base, ...kin, id: 'next-door', slug: 'next-door', corridorId: 'elsewhere-area', locality: 'Elsewhere', geo: { lat: 12.98, lng: 77.76 }, priceMin: Math.round(base.priceMin * 1.4), priceMax: null };
+    const far = { ...base, ...kin, id: 'far', slug: 'far', corridorId: 'elsewhere-area', locality: 'Far', geo: { lat: 13.1, lng: 77.4 }, priceMin: base.priceMin, priceMax: null };
+    expect(similarProperties(base, [base, far, nextDoor]).map((m) => m.property.id)).toEqual(['next-door', 'far']);
+  });
+
+  it('leaves out a listing across the city at a very different price', () => {
+    const base = { ...properties.find((p) => !p.priceOnRequest && p.priceMin > 0)!, geo: null };
+    const kin = { segment: base.segment, transaction: base.transaction, priceOnRequest: false, geo: null };
+    const farAndPricey = { ...base, ...kin, id: 'far-pricey', slug: 'far-pricey', corridorId: 'elsewhere-area', priceMin: base.priceMin * 3, priceMax: null };
+    expect(similarProperties(base, [base, farAndPricey])).toEqual([]);
   });
 });
