@@ -86,6 +86,9 @@ describe('similar homes', () => {
     const sameAreaCloser = { ...base, ...kin, id: 'same-area-closer', slug: 'same-area-closer', locality: 'Another locality', priceMin: Math.round(base.priceMin * 1.1), priceMax: null };
     const order = similarProperties(base, [base, farSamePrice, sameArea, sameAreaCloser, sameLocality]).map((m) => m.property.id);
     expect(order).toEqual(['same-locality', 'same-area-closer', 'same-area', 'far']);
+    // Only nearby matches are compared automatically.
+    const nearby = Object.fromEntries(similarProperties(base, [base, farSamePrice, sameLocality]).map((m) => [m.property.id, m.nearby]));
+    expect(nearby).toEqual({ 'same-locality': true, far: false });
     expect(similarProperties(base, [base, sameLocality])[0].reasons.slice(0, 2)).toEqual(['Same locality', 'Similar price']);
   });
 

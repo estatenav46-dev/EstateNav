@@ -1,18 +1,28 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { ArrowLeftRight, ArrowUpRight, Sparkles } from 'lucide-react';
+import { ArrowLeftRight, ArrowUpRight, Plus, Sparkles } from 'lucide-react';
 import { Select } from '@/components/ui/Select';
 import type { Property } from '@/lib/data/types';
 import { formatINR } from '@/lib/price';
 import { possessionMonths } from '@/lib/property';
 import { CompareValue, compareRows, rowDiffers } from '@/components/listings/CompareTable';
 
-// Automatic side-by-side: this project against its closest matches. Visitors can swap any
-// compared column for another similar listing.
+// Automatic side-by-side: this project against its nearby matches (same region or within 15 km).
+// With only one nearby match, the second column stays open for the visitor to pick a project.
+// Visitors can swap any compared column for another similar listing.
+const option = (o: Property) => ({ value: o.id, label: o.title, hint: `${o.locality} · ${o.priceOnRequest ? 'Price on request' : formatINR(o.priceMin)}` });
+
 export function AutoCompare({ base, suggested, pool }: { base: Property; suggested: Property[]; pool: Property[] }) {
-  const [ids, setIds] = useState(() => suggested.slice(0, 2).map((p) => p.id));
-  const others = ids.map((id) => pool.find((p) => p.id === id)).filter((p): p is Property => Boolean(p));
+  const choices = pool.filter((o) => o.id !== base.id);
+  const [ids, setIds] = useState<(string | null)[]>(() => {
+    const picked: (string | null)[] = suggested.slice(0, 2).map((p) => p.id);
+    // Leave an open slot only when there is something else to pick.
+    if (picked.length === 1 && choices.length > 1) picked.push(null);
+    return picked;
+  });
+  const slots = ids.map((id) => (id ? pool.find((p) => p.id === id) ?? null : null));
+  const others = slots.filter((p): p is Property => Boolean(p));
   const columns = [base, ...others];
   const rows = compareRows(columns);
 
@@ -39,7 +49,9 @@ export function AutoCompare({ base, suggested, pool }: { base: Property; suggest
         Compared for you
       </p>
       <h2 id="auto-compare-title" className="mt-1 font-serif text-[1.65rem] leading-[1.1] sm:text-[2rem]">
-        {base.title} <em className="text-ink-muted">vs</em> {others.length === 1 ? 'a close match' : 'two close matches'}
+        {base.title} <em className="text-ink-muted">vs</em> {others.every((p) => suggested.some((s) => s.id === p.id))
+          ? others.length === 1 ? 'a nearby match' : 'two nearby matches'
+          : others.length === 1 ? 'another project' : 'two other projects'}
       </h2>
 
       <ul className="mt-6 grid gap-3 sm:grid-cols-3">
@@ -59,34 +71,51 @@ export function AutoCompare({ base, suggested, pool }: { base: Property; suggest
           <thead>
             <tr>
               <th scope="col" className="w-36 border-b border-line bg-surface-2 p-4 text-left text-xs font-medium text-ink-muted">Differences highlighted</th>
-              {columns.map((p, col) => (
-                <th key={p.id} scope="col" className={`border-b border-l border-line p-4 text-left align-top ${col === 0 ? 'bg-accent-soft/50' : 'bg-surface-2'}`}>
-                  {col === 0 ? (
-                    <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-semibold text-accent-on">This project</span>
-                  ) : (
+              {[base, ...slots].map((p, col) =>
+                p ? (
+                  <th key={p.id} scope="col" className={`border-b border-l border-line p-4 text-left align-top ${col === 0 ? 'bg-accent-soft/50' : 'bg-surface-2'}`}>
+                    {col === 0 ? (
+                      <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-semibold text-accent-on">This project</span>
+                    ) : (
+                      <Select
+                        label="Swap compared project"
+                        value={p.id}
+                        options={choices.filter((o) => o.id === p.id || !ids.includes(o.id)).map(option)}
+                        onChange={(v) => setIds((current) => current.map((id, i) => (i === col - 1 ? v : id)))}
+                        menuWidth={300}
+                        display={
+                          <span className="flex items-center gap-1.5">
+                            <ArrowLeftRight className="h-3.5 w-3.5 text-accent-ink" aria-hidden="true" /> Swap project
+                          </span>
+                        }
+                        className="h-9 rounded-full border border-line bg-surface pl-3 pr-1 text-xs font-semibold hover:border-line-strong data-[open=true]:border-ink"
+                      />
+                    )}
+                    <a href={`/properties/${p.slug}`} target="_blank" rel="noopener noreferrer" className="group mt-2 flex items-start gap-1 font-serif text-xl leading-tight hover:text-accent-ink">
+                      {p.title}
+                      <ArrowUpRight className="mt-1 h-3.5 w-3.5 shrink-0 opacity-60 group-hover:opacity-100" aria-hidden="true" />
+                    </a>
+                    <p className="mt-0.5 text-xs font-normal text-ink-muted">{p.locality}</p>
+                  </th>
+                ) : (
+                  <th key={`open-${col}`} scope="col" className="border-b border-l border-dashed border-line bg-surface-2/60 p-4 text-left align-top">
                     <Select
-                      label="Swap compared project"
-                      value={p.id}
-                      options={pool
-                        .filter((o) => o.id !== base.id && (o.id === p.id || !ids.includes(o.id)))
-                        .map((o) => ({ value: o.id, label: o.title, hint: `${o.locality} · ${o.priceOnRequest ? 'Price on request' : formatINR(o.priceMin)}` }))}
+                      label="Add a project to compare"
+                      value=""
+                      options={choices.filter((o) => !ids.includes(o.id)).map(option)}
                       onChange={(v) => setIds((current) => current.map((id, i) => (i === col - 1 ? v : id)))}
                       menuWidth={300}
                       display={
                         <span className="flex items-center gap-1.5">
-                          <ArrowLeftRight className="h-3.5 w-3.5 text-accent-ink" aria-hidden="true" /> Swap project
+                          <Plus className="h-3.5 w-3.5 text-accent-ink" aria-hidden="true" /> Add a project
                         </span>
                       }
-                      className="h-9 rounded-full border border-line bg-surface pl-3 pr-1 text-xs font-semibold hover:border-line-strong data-[open=true]:border-ink"
+                      className="h-9 rounded-full border border-dashed border-line-strong bg-surface pl-3 pr-1 text-xs font-semibold hover:border-ink data-[open=true]:border-ink"
                     />
-                  )}
-                  <a href={`/properties/${p.slug}`} target="_blank" rel="noopener noreferrer" className="group mt-2 flex items-start gap-1 font-serif text-xl leading-tight hover:text-accent-ink">
-                    {p.title}
-                    <ArrowUpRight className="mt-1 h-3.5 w-3.5 shrink-0 opacity-60 group-hover:opacity-100" aria-hidden="true" />
-                  </a>
-                  <p className="mt-0.5 text-xs font-normal text-ink-muted">{p.locality}</p>
-                </th>
-              ))}
+                    <p className="mt-2 text-xs font-normal text-ink-muted">No other nearby project like this one yet. Pick any project to compare.</p>
+                  </th>
+                ),
+              )}
             </tr>
           </thead>
           <tbody>
@@ -104,6 +133,7 @@ export function AutoCompare({ base, suggested, pool }: { base: Property; suggest
                         <CompareValue row={row} i={i} />
                       </td>
                     ))}
+                    {slots.map((p, i) => (p ? null : <td key={`open-${i}`} className="border-b border-l border-dashed border-line bg-surface-2/30 p-4" />))}
                   </tr>
                 );
               })}

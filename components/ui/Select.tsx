@@ -38,8 +38,10 @@ export function Select({ value, options, onChange, label, caption, icon, display
   const list = useRef<HTMLUListElement>(null);
   const typed = useRef({ text: '', at: 0 });
   const id = useId();
-  const selectedIndex = Math.max(0, options.findIndex((o) => o.value === value));
-  const current = options[selectedIndex];
+  const matched = options.findIndex((o) => o.value === value);
+  const selectedIndex = Math.max(0, matched);
+  // Nothing picked yet (value not among the options): name no option as the current one.
+  const current = matched >= 0 ? options[matched] : undefined;
 
   const setOpen = useCallback(
     (next: boolean) => {
@@ -154,7 +156,7 @@ export function Select({ value, options, onChange, label, caption, icon, display
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={open ? `${id}-list` : undefined}
-        aria-label={`${label}: ${current?.label ?? ''}`}
+        aria-label={current ? `${label}: ${current.label}` : label}
         onClick={() => (open ? close() : openAt(selectedIndex))}
         onKeyDown={(event) => {
           if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(event.key)) {

@@ -3,7 +3,8 @@ import { possessionMonths } from './property';
 import { zoneOfCorridor } from './regions';
 import { haversineKm } from './techParks';
 
-export type SimilarMatch = { property: Property; score: number; reasons: string[] };
+/** `nearby`: same region, or within 15 km on the map. Only nearby matches are compared automatically. */
+export type SimilarMatch = { property: Property; score: number; reasons: string[]; nearby: boolean };
 
 /** A listing's guide price, or null when it is on request or missing. */
 function entryPrice(p: Property): number | null {
@@ -89,5 +90,5 @@ export function similarProperties(base: Property, all: Property[], limit = 6): S
     .filter((m) => !(m.place === 3 && m.priceTier === 4))
     .sort((a, b) => a.place - b.place || a.priceTier - b.priceTier || b.score - a.score || a.gap - b.gap || a.km - b.km || a.property.featuredRank - b.property.featuredRank)
     .slice(0, limit)
-    .map(({ property, score, reasons }) => ({ property, score, reasons }));
+    .map(({ property, score, reasons, place }) => ({ property, score, reasons, nearby: place <= 2 }));
 }

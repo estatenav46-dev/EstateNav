@@ -147,7 +147,9 @@ export default function PropertyDetail({ property, developer, corridors, hubs, s
   const moreFacts = facts.filter(([label]) => !inStrip.has(label));
   // The comparison table only appears when a similar listing is in the same segment and deal type.
   const comparePool = allProperties.filter((p) => p.segment === property.segment && p.transaction === property.transaction);
-  const canCompare = similar.some((m) => comparePool.some((p) => p.id === m.property.id));
+  // Compared automatically: nearby matches only (same region or within 15 km), never a project across the city.
+  const nearbyMatches = similar.filter((m) => m.nearby && comparePool.some((p) => p.id === m.property.id)).map((m) => m.property);
+  const canCompare = nearbyMatches.length > 0;
   const plans = [...(property.media.masterPlan ? [property.media.masterPlan] : []), ...property.media.floorPlans];
   const photos = property.media.gallery.length ? property.media.gallery : [property.media.cover];
   const rate = rateLabel(property);
@@ -486,7 +488,7 @@ export default function PropertyDetail({ property, developer, corridors, hubs, s
         </section>
       )}
 
-      <AutoCompare base={property} suggested={similar.map((m) => m.property)} pool={comparePool} />
+      <AutoCompare base={property} suggested={nearbyMatches} pool={comparePool} />
     </main>
   );
 }
