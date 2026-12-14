@@ -490,7 +490,7 @@ export default function PropertyResults({ properties, corridors, snapshots, cost
       />
 
       <div ref={top} className="min-w-0 flex-1 scroll-mt-[60px] px-3 pb-28 pt-4 sm:px-5 sm:pt-6 lg:px-8 md:pb-20">
-        {/* Headline on the left; on wide screens what's around the place fills the right. */}
+        {/* Headline on the left; on wide screens the "What's around" banner sits on the right, under it on tablets. */}
         <div className="lg:flex lg:items-start lg:gap-8">
         <div className="min-w-0 flex-1">
         <div className="hidden sm:block">
@@ -528,9 +528,8 @@ export default function PropertyResults({ properties, corridors, snapshots, cost
             <input value={state.q} onChange={(e) => update({ q: e.target.value })} placeholder="Search project or builder…" className="field min-h-[44px] pl-10 text-sm" />
           </label>
         </div>
-        {guide && <p className="mt-2 hidden max-w-xl text-sm leading-snug text-ink-muted md:block lg:hidden">{guide.intro}</p>}
         </div>
-        <PlaceSnapshot place={title} guide={guide} className="hidden w-[min(54%,42rem)] shrink-0 lg:block" />
+        <PlaceSnapshot place={title} guide={guide} className="mt-3 hidden sm:block lg:mt-0 lg:w-[min(60%,48rem)] lg:shrink-0" />
         </div>
 
         {/* Phones: the region's areas under its name (wider screens have the rail on the left). */}

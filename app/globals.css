@@ -350,6 +350,13 @@
 
 @keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
+/* Explore "What's around" banner: each topic slides in; its icon art drifts in behind; the bar times the next. */
+.snap-in { animation: snap-in 520ms var(--ease-expo) both; }
+@keyframes snap-in { from { opacity: 0; transform: translateY(10px); filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }
+.snap-art { animation: snap-art 900ms var(--ease-expo) both; }
+@keyframes snap-art { from { opacity: 0; transform: translate(14px, 10px) rotate(-8deg) scale(0.9); } to { opacity: 1; transform: none; } }
+.snap-bar { animation-name: progress; animation-timing-function: linear; animation-fill-mode: both; }
+
 html[data-listing-pending] #listing-results { visibility: hidden; }
 
 /* Market ticker: two copies scroll as one loop; static (wrapped) when motion is reduced. */
