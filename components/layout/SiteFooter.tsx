@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { BrandWordmark } from '@/components/ui/BrandWordmark';
 import Link from 'next/link';
 import { ArrowUpRight, Facebook, Instagram, Linkedin, MessageCircle, Phone, ShieldCheck, Youtube } from 'lucide-react';
 import type { Corridor, SiteSettings } from '@/lib/data/types';
@@ -48,9 +49,9 @@ export function SiteFooter({ settings, corridors, pages = [], searches = [] }: {
 
         <div className="grid grid-cols-2 gap-x-6 gap-y-8 pt-10 sm:grid-cols-3 lg:grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))] lg:gap-8">
           <div className="col-span-2 space-y-5 sm:col-span-3 lg:col-span-1">
-            <p className="flex items-center gap-3 font-serif text-[1.75rem] leading-none">
+            <p className="flex items-center gap-3">
               <Image src="/logo-mark.png" alt="" width={44} height={44} className="h-11 w-11 rounded-full ring-1 ring-white/20" />
-              EstateNav
+              <BrandWordmark className="h-[22px] w-[148px]" />
             </p>
             <p className="max-w-xs leading-relaxed text-[rgb(var(--on-night)/0.65)]">
               A small, verified catalogue of Bengaluru homes, plots and workspaces, at direct-developer pricing with no buyer brokerage.
@@ -207,9 +208,7 @@ export function SiteFooter({ settings, corridors, pages = [], searches = [] }: {
       </div>
 
       <div aria-hidden="true" className="relative mt-6 hidden h-[7.5vw] overflow-hidden md:block">
-        <p className="select-none whitespace-nowrap text-center font-serif text-[12vw] font-normal leading-[0.9] tracking-[-0.04em] text-[rgb(var(--on-night)/0.06)]">
-          EstateNav
-        </p>
+        <span className="brand-wordmark mx-auto block w-[88vw] select-none text-[rgb(var(--on-night)/0.06)]" />
       </div>
     </footer>
   );

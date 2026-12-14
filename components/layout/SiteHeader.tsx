@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { BrandWordmark } from '@/components/ui/BrandWordmark';
 import { FramedImage } from '@/components/ui/FramedImage';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -47,9 +48,7 @@ function Wordmark() {
       <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full ring-1 ring-black/5 transition-transform duration-base ease-out group-hover:-translate-y-px dark:ring-white/20">
         <Image src="/logo-mark.png" alt="" width={40} height={40} className="h-full w-full" priority />
       </span>
-      <span className="text-[1.3rem] font-bold tracking-[-0.03em]">
-        Estate<span className="text-accent-ink">Nav</span>
-      </span>
+      <BrandWordmark className="h-[18px] w-[121px] text-accent dark:text-ink sm:h-[21px] sm:w-[142px]" />
     </Link>
   );
 }

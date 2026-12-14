@@ -348,6 +348,14 @@
 }
 .dual-range input[type='range']:focus-visible::-webkit-slider-thumb { outline: 2px solid rgb(var(--accent-ink)); outline-offset: 2px; }
 
+/* The brand wordmark artwork as a mask, filled with the current text colour (components/ui/BrandWordmark). */
+.brand-wordmark {
+  aspect-ratio: 600 / 89;
+  background-color: currentColor;
+  -webkit-mask: url('/brand/estatenav-wordmark.png') center / contain no-repeat;
+  mask: url('/brand/estatenav-wordmark.png') center / contain no-repeat;
+}
+
 @keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 /* Explore "What's around" banner: each topic slides in; its icon art drifts in behind; the bar times the next. */
