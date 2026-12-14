@@ -13,7 +13,9 @@ export function ledgerRows(property: Property, summary = false): Row[] {
   const rows: Row[] = [
     {
       label: 'RERA registered',
-      ok: Boolean(rera.registered && rera.number),
+      // Like every other row, the tick means the detail is on record: here, a K-RERA number. (The
+      // admin's "Number checked" box drives the Explore "K-RERA verified" filter, not this tick.)
+      ok: Boolean(rera.number?.trim()),
       value: rera.number ? (
         <span className="flex flex-wrap items-center gap-x-2">
           <span className="break-all font-mono text-2xs">{rera.number}</span>
