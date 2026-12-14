@@ -22,14 +22,15 @@ export function chargeAmount(c: Charge): string {
 }
 
 /** The developer's cost sheet: charges beyond the basic price. */
-export function ChargesTable({ property }: { property: Property }) {
+/** `shown`: rows visible before "Show all" (the rest are marked data-extra). */
+export function ChargesTable({ property, shown = Infinity }: { property: Property; shown?: number }) {
   const charges = property.charges;
   if (!charges.length) return null;
   return (
     <div>
       <dl className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
-        {charges.map((c) => (
-          <div key={c.id} className="grid gap-0.5 px-4 py-3 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] sm:gap-4 sm:px-5">
+        {charges.map((c, i) => (
+          <div key={c.id} {...(i >= shown ? { 'data-extra': '' } : {})} className="grid gap-0.5 px-4 py-3 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] sm:gap-4 sm:px-5">
             <dt className="text-sm font-medium">
               {c.label}
               {(c.payable || c.note) && <span className="block text-xs font-normal text-ink-muted">{[c.payable, c.note].filter(Boolean).join(' · ')}</span>}
@@ -44,7 +45,7 @@ export function ChargesTable({ property }: { property: Property }) {
 }
 
 /** Payment schedule with a bar per stage. */
-export function PaymentPlan({ property }: { property: Property }) {
+export function PaymentPlan({ property, shown = Infinity }: { property: Property; shown?: number }) {
   const { type, bookingPct, stages } = property.paymentPlan;
   if (!stages.length && !type && bookingPct == null) return null;
   return (
@@ -58,7 +59,7 @@ export function PaymentPlan({ property }: { property: Property }) {
       {stages.length > 0 && (
         <ol className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
           {stages.map((s, i) => (
-            <li key={s.id} className="grid grid-cols-[1.75rem_minmax(0,1fr)_4rem] items-center gap-3 px-4 py-3 sm:px-5">
+            <li key={s.id} {...(i >= shown ? { 'data-extra': '' } : {})} className="grid grid-cols-[1.75rem_minmax(0,1fr)_4rem] items-center gap-3 px-4 py-3 sm:px-5">
               <span className="tabular inline-flex h-6 w-6 items-center justify-center rounded-full bg-surface-2 text-2xs font-semibold text-ink-muted">{i + 1}</span>
               <span className="min-w-0 text-sm">
                 {s.stage}

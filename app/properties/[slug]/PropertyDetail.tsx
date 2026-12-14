@@ -47,7 +47,8 @@ function Section({ id, title, children, aside }: { id: string; title: string; ch
 // How much of each long list shows before "Show all".
 const AMENITY_GROUPS_SHOWN = 4;
 const AMENITIES_PER_GROUP = 4;
-const SPECS_SHOWN = 6;
+// Specifications, price breakdown, payment plan and more details: two rows, "Show all" above them.
+const ROWS_SHOWN = 2;
 // Rows per nearby column (Transit, Work…); each column has its own "Show more".
 const NEARBY_PER_GROUP = 2;
 const extra = (hide: boolean) => (hide ? { 'data-extra': '' } : {});
@@ -257,13 +258,17 @@ export default function PropertyDetail({ property, developer, corridors, hubs, s
 
         {property.charges.length > 0 && (
           <Section id="charges" title="Price breakdown & other charges">
-            <ChargesTable property={property} />
+            <ShowMore hidden={property.charges.length - ROWS_SHOWN} placement="top">
+              <ChargesTable property={property} shown={ROWS_SHOWN} />
+            </ShowMore>
           </Section>
         )}
 
         {(property.paymentPlan.stages.length > 0 || Boolean(property.paymentPlan.type)) && (
           <Section id="payment" title="Payment plan">
-            <PaymentPlan property={property} />
+            <ShowMore hidden={property.paymentPlan.stages.length - ROWS_SHOWN} placement="top">
+              <PaymentPlan property={property} shown={ROWS_SHOWN} />
+            </ShowMore>
           </Section>
         )}
 
@@ -315,10 +320,10 @@ export default function PropertyDetail({ property, developer, corridors, hubs, s
 
         {property.specifications.length > 0 && (
           <Section id="specifications" title="Specifications">
-            <ShowMore hidden={property.specifications.length - SPECS_SHOWN}>
+            <ShowMore hidden={property.specifications.length - ROWS_SHOWN} placement="top">
             <dl className="divide-y divide-line border-y border-line">
               {property.specifications.map((spec, i) => (
-                <div key={spec.id} {...extra(i >= SPECS_SHOWN)} className="grid gap-0.5 py-3 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-4">
+                <div key={spec.id} {...extra(i >= ROWS_SHOWN)} className="grid gap-0.5 py-3 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-4">
                   <dt className="text-sm font-semibold">{spec.category}</dt>
                   <dd className="text-sm leading-relaxed text-ink-muted">{spec.detail}</dd>
                 </div>
@@ -404,21 +409,27 @@ export default function PropertyDetail({ property, developer, corridors, hubs, s
 
         {extraGroups.length > 0 && (
           <Section id="more" title="More details">
+            <ShowMore hidden={property.extraDetails.length - ROWS_SHOWN} placement="top">
             <div className="space-y-6">
-              {extraGroups.map(({ group, items }) => (
-                <div key={group}>
+              {extraGroups.map(({ group, items }, g) => {
+                // Rows are counted across groups; a group whose rows are all hidden hides its heading too.
+                const before = extraGroups.slice(0, g).reduce((n, x) => n + x.items.length, 0);
+                return (
+                <div key={group} {...extra(before >= ROWS_SHOWN)}>
                   {extraGroups.length > 1 && <h3 className="mb-2 text-2xs font-semibold uppercase tracking-[0.12em] text-ink-muted">{group}</h3>}
                   <dl className="divide-y divide-line border-y border-line">
-                    {items.map((x) => (
-                      <div key={x.id} className="grid gap-0.5 py-3 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-4">
+                    {items.map((x, i) => (
+                      <div key={x.id} {...extra(before + i >= ROWS_SHOWN)} className="grid gap-0.5 py-3 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-4">
                         <dt className="text-sm font-semibold">{x.label}</dt>
                         <dd className="text-sm text-ink-muted">{x.value}</dd>
                       </div>
                     ))}
                   </dl>
                 </div>
-              ))}
+                );
+              })}
             </div>
+            </ShowMore>
           </Section>
         )}
 
