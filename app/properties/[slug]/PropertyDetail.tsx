@@ -47,7 +47,7 @@ function Section({ id, title, children, aside }: { id: string; title: string; ch
 // How much of each long list shows before "Show all".
 const AMENITY_GROUPS_SHOWN = 4;
 const AMENITIES_PER_GROUP = 4;
-// Specifications, price breakdown, payment plan and more details: two rows, "Show all" above them.
+// Specifications, price breakdown, payment plan and more details: two rows, then "Show all".
 const ROWS_SHOWN = 2;
 // Rows per nearby column (Transit, Work…); each column has its own "Show more".
 const NEARBY_PER_GROUP = 2;
@@ -262,7 +262,7 @@ export default function PropertyDetail({ property, developer, corridors, hubs, s
 
         {property.charges.length > 0 && (
           <Section id="charges" title="Price breakdown & other charges">
-            <ShowMore hidden={property.charges.length - ROWS_SHOWN} placement="top">
+            <ShowMore hidden={property.charges.length - ROWS_SHOWN}>
               <ChargesTable property={property} shown={ROWS_SHOWN} />
             </ShowMore>
           </Section>
@@ -270,7 +270,7 @@ export default function PropertyDetail({ property, developer, corridors, hubs, s
 
         {(property.paymentPlan.stages.length > 0 || Boolean(property.paymentPlan.type)) && (
           <Section id="payment" title="Payment plan">
-            <ShowMore hidden={property.paymentPlan.stages.length - ROWS_SHOWN} placement="top">
+            <ShowMore hidden={property.paymentPlan.stages.length - ROWS_SHOWN}>
               <PaymentPlan property={property} shown={ROWS_SHOWN} />
             </ShowMore>
           </Section>
@@ -324,7 +324,7 @@ export default function PropertyDetail({ property, developer, corridors, hubs, s
 
         {property.specifications.length > 0 && (
           <Section id="specifications" title="Specifications">
-            <ShowMore hidden={property.specifications.length - ROWS_SHOWN} placement="top">
+            <ShowMore hidden={property.specifications.length - ROWS_SHOWN}>
             <dl className="divide-y divide-line border-y border-line">
               {property.specifications.map((spec, i) => (
                 <div key={spec.id} {...extra(i >= ROWS_SHOWN)} className="grid gap-0.5 py-3 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-4">
@@ -413,7 +413,7 @@ export default function PropertyDetail({ property, developer, corridors, hubs, s
 
         {extraGroups.length > 0 && (
           <Section id="more" title="More details">
-            <ShowMore hidden={property.extraDetails.length - ROWS_SHOWN} placement="top">
+            <ShowMore hidden={property.extraDetails.length - ROWS_SHOWN}>
             <div className="space-y-6">
               {extraGroups.map(({ group, items }, g) => {
                 // Rows are counted across groups; a group whose rows are all hidden hides its heading too.

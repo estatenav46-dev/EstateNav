@@ -6,8 +6,7 @@ import { ChevronDown } from 'lucide-react';
 // Long lists on the property page (amenities, specifications, nearby places) show a few items
 // first. Items marked data-extra stay in the page for search engines and are hidden until
 // "Show all"; "Show less" hides them again and brings the section back into view.
-// placement 'top' puts the button above the list, so it is seen before the rows it reveals.
-export function ShowMore({ hidden, size = 'normal', placement = 'bottom', children }: { hidden: number; size?: 'normal' | 'small'; placement?: 'top' | 'bottom'; children: ReactNode }) {
+export function ShowMore({ hidden, size = 'normal', children }: { hidden: number; size?: 'normal' | 'small'; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const id = useId();
   const box = useRef<HTMLDivElement>(null);
@@ -31,7 +30,7 @@ export function ShowMore({ hidden, size = 'normal', placement = 'bottom', childr
       className={
         size === 'small'
           ? 'mt-1 inline-flex min-h-[40px] items-center gap-1 text-[13px] font-semibold text-accent-ink hover:underline'
-          : `${placement === 'top' ? 'mb-3' : 'mt-3'} inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-line bg-surface px-4 text-sm font-semibold text-accent-ink transition-colors hover:bg-surface-2`
+          : 'mt-3 inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-line bg-surface px-4 text-sm font-semibold text-accent-ink transition-colors hover:bg-surface-2'
       }
     >
       {open ? 'Show less' : size === 'small' ? `Show ${hidden} more` : `Show all (${hidden} more)`}
@@ -41,11 +40,10 @@ export function ShowMore({ hidden, size = 'normal', placement = 'bottom', childr
 
   return (
     <div ref={box}>
-      {placement === 'top' && button}
       <div id={id} data-collapsed={!open}>
         {children}
       </div>
-      {placement === 'bottom' && button}
+      {button}
     </div>
   );
 }
