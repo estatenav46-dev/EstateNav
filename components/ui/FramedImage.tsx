@@ -62,8 +62,10 @@ export function FramedImage({ src, onLoad, style, frameClassName = '', ...props 
     setResult(value);
   };
 
-  // Size and place the whole image so the found box covers the frame, centred.
-  let placed: CSSProperties | undefined;
+  // Size and place the whole image so the found box covers the frame, centred. The size goes on a
+  // wrapper, not the image: Next.js rejects width or height on a `fill` image, and in development
+  // that crashed the whole page.
+  let placed: CSSProperties = { position: 'absolute', inset: 0 };
   const box = result?.box;
   if (box && size && result.w && result.h && size.w && size.h) {
     const bw = (box.r - box.l) * result.w;
@@ -72,19 +74,19 @@ export function FramedImage({ src, onLoad, style, frameClassName = '', ...props 
     const w = result.w * scale;
     const h = result.h * scale;
     placed = {
+      position: 'absolute',
       width: w,
       height: h,
       left: size.w / 2 - (box.l * result.w + bw / 2) * scale,
       top: size.h / 2 - (box.t * result.h + bh / 2) * scale,
-      right: 'auto',
-      bottom: 'auto',
-      maxWidth: 'none',
     };
   }
 
   return (
     <span ref={frame} className={`absolute inset-0 overflow-hidden transition-opacity duration-300 ${frameClassName}`} style={{ opacity: result ? 1 : 0 }}>
-      <Image {...props} src={src} fill crossOrigin="anonymous" onLoad={handleLoad} style={placed ? { ...style, ...placed } : style} />
+      <span style={placed}>
+        <Image {...props} src={src} fill crossOrigin="anonymous" onLoad={handleLoad} style={style} />
+      </span>
     </span>
   );
 }
