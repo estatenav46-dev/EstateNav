@@ -76,6 +76,10 @@ export default function PropertyDetail({ property, developer, corridors, hubs, s
   const crumbs = propertyBreadcrumbs(property, corridors);
   const faqs = propertyFaqs(property);
   const f = property.facts;
+  // The developer's construction method (e.g. Mivan), when sourced: a building fact, so it sits with
+  // towers and floors in Project facts rather than among the developer's numbers. Not for plots.
+  const construction =
+    property.segment !== 'plot' && developer?.constructionTech && developer.sources.some((x) => x.field === 'constructionTech') ? developer.constructionTech : null;
   const facts = [
     ['Property type', PROPERTY_TYPE_LABEL[property.propertyType]],
     ['Configurations', property.configurations.map((c) => c.label).join(', ')],
@@ -85,6 +89,7 @@ export default function PropertyDetail({ property, developer, corridors, hubs, s
     ['Units', f.totalUnits ? f.totalUnits.toLocaleString('en-IN') : null],
     ['Towers', f.towers ? String(f.towers) : null],
     ['Floors', f.floors],
+    ['Construction', construction],
     ['Open space', f.openSpacePct != null ? `${f.openSpacePct}%` : null],
     ['Clubhouse', [f.clubhouseSqft ? `${f.clubhouseSqft.toLocaleString('en-IN')} sq.ft` : null, f.clubhouseDetails].filter(Boolean).join(' · ') || null],
     ['Facing', f.facing],
@@ -111,7 +116,6 @@ export default function PropertyDetail({ property, developer, corridors, hubs, s
           ['Years active', developer.yearsActive ? `${developer.yearsActive}+` : null, 'yearsActive'],
           ['Projects delivered', developer.projectsDelivered ? developer.projectsDelivered.toLocaleString('en-IN') : null, 'projectsDelivered'],
           ['Area delivered', developer.sqftDelivered ? `${(developer.sqftDelivered / 1_000_000).toLocaleString('en-IN', { maximumFractionDigits: 1 })} million sq.ft` : null, 'sqftDelivered'],
-          ['Construction', developer.constructionTech, 'constructionTech'],
         ] as const
       )
         .map(([label, value, field]) => ({ label, value, source: developer.sources.find((s) => s.field === field) }))
