@@ -13,8 +13,11 @@ type Partner = { id: string; name: string; logo: { src: string; withName?: boole
 // From this many partners the wall becomes two slow, opposite-moving rows; fewer sit still.
 const MARQUEE_FROM = 8;
 
+/** Every partner's projects, by partner id (the explore page's Builder filter). */
+export const partnerHref = (id: string) => `/properties?dev=${encodeURIComponent(id)}`;
+
 function Tile({ partner, decorative = false }: { partner: Partner; decorative?: boolean }) {
-  const { logo, name, projects } = partner;
+  const { id, logo, name, projects } = partner;
   const image = logo ? (
     <Image
       src={logo.src}
@@ -37,13 +40,18 @@ function Tile({ partner, decorative = false }: { partner: Partner; decorative?: 
     <span className="line-clamp-2 text-center font-serif text-[1.05rem] leading-tight text-neutral-800">{name}</span>
   );
   const box = 'group flex h-20 w-44 shrink-0 items-center justify-center rounded-[14px] border border-line bg-white px-5 py-3.5 transition-[transform,border-color,box-shadow] duration-base sm:h-[5.5rem] sm:w-48';
-  if (decorative) return <span aria-hidden="true" className={box}>{body}</span>;
-  if (!projects) return <span className={box} title={name}>{body}</span>;
+  // Every tile opens that partner's projects, including the second copy that keeps the moving row
+  // seamless (about half the logos on screen at any moment): it stays out of the tab order and away
+  // from screen readers, which already have the first copy.
   return (
     <Link
-      href={`/properties?q=${encodeURIComponent(name)}`}
-      aria-label={`${name}: ${projects} ${projects === 1 ? 'project' : 'projects'} on EstateNav`}
-      title={name}
+      href={partnerHref(id)}
+      {...(decorative
+        ? { tabIndex: -1, 'aria-hidden': true }
+        : { 'aria-label': `${name}: ${projects ? `${projects} ${projects === 1 ? 'project' : 'projects'}` : 'projects'} on EstateNav` })}
+      title={projects ? `${name}: ${projects} ${projects === 1 ? 'project' : 'projects'}` : name}
+      data-track="cta"
+      data-track-kind="partner-logo"
       className={`${box} hover:-translate-y-0.5 hover:border-line-strong hover:shadow-[0_14px_30px_-20px_rgb(var(--shadow)/0.6)]`}
     >
       {body}

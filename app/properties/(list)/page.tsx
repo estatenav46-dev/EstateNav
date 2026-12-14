@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import PropertyResults from './PropertyResults';
-import { getCorridors, getMarketSnapshots, getListingCards, getSettings } from '@/lib/data/cached';
+import { getCorridors, getDevelopers, getMarketSnapshots, getListingCards, getSettings } from '@/lib/data/cached';
 import { pageOpenGraph } from '@/lib/seo';
 
 export const revalidate = 3600;
@@ -17,12 +17,13 @@ export const metadata: Metadata = {
 
 
 export default async function PropertiesPage() {
-  const [properties, corridors, snapshots, settings] = await Promise.all([getListingCards(), getCorridors(), getMarketSnapshots(), getSettings()]);
+  const [properties, corridors, snapshots, settings, developers] = await Promise.all([getListingCards(), getCorridors(), getMarketSnapshots(), getSettings(), getDevelopers()]);
+  const partners = developers.map((d) => ({ id: d.id, name: d.name }));
   return (
     <>
       {/* Filtered links keep results hidden until the filters are applied in the browser. */}
       <script dangerouslySetInnerHTML={{ __html: "if(location.search.length>1)document.documentElement.setAttribute('data-listing-pending','')" }} />
-      <PropertyResults properties={properties} corridors={corridors} snapshots={snapshots} costs={settings.costs} costDisclaimer={settings.disclaimers.costs} />
+      <PropertyResults properties={properties} corridors={corridors} snapshots={snapshots} costs={settings.costs} costDisclaimer={settings.disclaimers.costs} partners={partners} />
     </>
   );
 }

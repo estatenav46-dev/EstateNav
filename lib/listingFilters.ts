@@ -206,7 +206,8 @@ export function matchesListing(property: Property, s: ListingState): boolean {
   if (s.approvals.includes('bank') && property.bankApprovals.length === 0) return false;
   if (s.verified && !(property.rera.registered && property.rera.number)) return false;
   if (s.lens.length && !s.lens.some((l) => property.lenses.includes(l))) return false;
-  if (s.dev.length && !s.dev.includes(property.developerId)) return false;
+  // Builder ids are matched without regard to case, so a hand-typed or shared link still works.
+  if (s.dev.length && !s.dev.some((d) => d.toLowerCase() === property.developerId.toLowerCase())) return false;
   if (s.ptype.length && !s.ptype.includes(property.propertyType)) return false;
   if (s.park) {
     const park = techParkById(s.park);
@@ -323,7 +324,8 @@ export function parseListingState(params: URLSearchParams): ListingState {
   s.approvals = list(params.get('appr')).filter((v): v is ApprovalKey => APPROVAL_OPTIONS.some((o) => o.value === v));
   s.verified = params.get('verified') === '1' || params.get('verifiedReraOnly') === '1';
   s.lens = list(params.get('lens')).filter((v): v is Lens => (LENSES as string[]).includes(v));
-  s.dev = list(params.get('dev')).map((d) => d.toLowerCase()).slice(0, 20);
+  // Kept as written (not lowercased) so the Builder checkboxes and chips find the partner's own id.
+  s.dev = list(params.get('dev')).slice(0, 20);
   s.ptype = list(params.get('ptype')).filter((v): v is Property['propertyType'] => (PROPERTY_TYPES as string[]).includes(v));
   s.park = techParkById(params.get('park') ?? '') ? params.get('park')! : '';
   const radius = num(params.get('pkm'));

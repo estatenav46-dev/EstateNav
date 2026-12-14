@@ -65,7 +65,7 @@ function extraChips(s: ListingState, builders: Map<string, string> = new Map()):
   s.approvals.forEach((v) => chips.push({ key: `ap-${v}`, label: APPROVAL_OPTIONS.find((o) => o.value === v)!.label, patch: { approvals: s.approvals.filter((x) => x !== v) } }));
   if (s.verified) chips.push({ key: 'verified', label: 'K-RERA verified', patch: { verified: false } });
   s.lens.forEach((l) => chips.push({ key: `l-${l}`, label: LENS_LABEL[l], patch: { lens: s.lens.filter((x) => x !== l) } }));
-  s.dev.forEach((d) => chips.push({ key: `d-${d}`, label: builders.get(d) ?? d, patch: { dev: s.dev.filter((x) => x !== d) } }));
+  s.dev.forEach((d) => chips.push({ key: `d-${d}`, label: builders.get(d.toLowerCase()) ?? d, patch: { dev: s.dev.filter((x) => x !== d) } }));
   s.ptype.forEach((t) => chips.push({ key: `t-${t}`, label: PROPERTY_TYPE_LABEL[t], patch: { ptype: s.ptype.filter((x) => x !== t) } }));
   const park = s.park ? techParkById(s.park) : undefined;
   if (park) chips.push({ key: 'park', label: `Within ${s.parkKm} km of ${park.short}`, patch: { park: '', parkKm: DEFAULT_RADIUS } });
@@ -152,9 +152,10 @@ function RegionStrip({ items, label }: { items: RailItem[]; label: string }) {
   );
 }
 
-type Props = { properties: Property[]; corridors: Corridor[]; snapshots: MarketSnapshot[]; costs: SiteSettings['costs']; costDisclaimer: string };
+/** `partners`: every partner's id and name, so a Builder chip reads well even with no listings yet. */
+type Props = { properties: Property[]; corridors: Corridor[]; snapshots: MarketSnapshot[]; costs: SiteSettings['costs']; costDisclaimer: string; partners?: { id: string; name: string }[] };
 
-export default function PropertyResults({ properties, corridors, snapshots, costs, costDisclaimer }: Props) {
+export default function PropertyResults({ properties, corridors, snapshots, costs, costDisclaimer, partners = [] }: Props) {
   const pathname = usePathname();
   const [state, setState] = useState<ListingState>(DEFAULT_LISTING_STATE);
   const [sheet, setSheet] = useState(false);
@@ -298,7 +299,9 @@ export default function PropertyResults({ properties, corridors, snapshots, cost
   const saleBudgets = state.seg === '' || state.seg === 'residential' || state.seg === 'plot';
   const budgetId = SALE_BUDGET_CHOICES.find((b) => b.min === state.min && b.max === state.max)?.id ?? 'custom';
   const purpose = purposeOf(state.lens);
-  const chips = extraChips(state, new Map(properties.map((p) => [p.developerId, p.developerName]))).filter((c) => !c.key.startsWith('l-') || (state.lens.length > 0 && !purpose));
+  // Builder names by lowercase id: partners first, then the names on the listings themselves.
+  const builderNames = new Map([...partners.map((d) => [d.id.toLowerCase(), d.name] as const), ...properties.map((p) => [p.developerId.toLowerCase(), p.developerName] as const)]);
+  const chips = extraChips(state, builderNames).filter((c) => !c.key.startsWith('l-') || (state.lens.length > 0 && !purpose));
   const purposeChips = PURPOSES.map((p) => ({ ...p, count: countWith({ lens: p.lenses }) })).filter((p) => p.count > 0);
   const toggleApproval = (key: ListingState['approvals'][number]) =>
     update({ approvals: state.approvals.includes(key) ? state.approvals.filter((a) => a !== key) : [...state.approvals, key] });
