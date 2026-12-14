@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { usePathname, useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDownRight, ArrowDownUp, ArrowLeft, ArrowUpRight, Building2, Calculator, ChevronRight, GitCompareArrows, IndianRupee, MessageCircle, Search, ShieldCheck, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowDownRight, ArrowDownUp, ArrowLeft, ArrowUpRight, Building2, Calculator, ChevronRight, GitCompareArrows, IndianRupee, Menu, MessageCircle, Search, ShieldCheck, SlidersHorizontal, X } from 'lucide-react';
 import type { Corridor, MarketSnapshot, Property, SiteSettings } from '@/lib/data/types';
 import {
   APPROVAL_OPTIONS,
@@ -93,39 +93,132 @@ function Thumb({ property, label }: { property?: Property; label: string }) {
   );
 }
 
+const RAIL_KEY = 'estatenav:explore-rail';
+
+// The regions/areas panel on the left. The three-lines button folds it into a slim strip of
+// thumbnails (remembered on this device); resting the pointer on the strip opens it over the
+// listings, and it folds away again when the pointer leaves.
 function Rail({ items, back, label, tools }: { items: RailItem[]; back?: { label: string; onSelect: () => void }; label: string; tools?: React.ReactNode }) {
+  const [pinned, setPinned] = useState(true);
+  const [peek, setPeek] = useState(false);
+  const timer = useRef<number>();
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem(RAIL_KEY) === 'closed') setPinned(false);
+    } catch {
+      /* storage unavailable */
+    }
+    return () => window.clearTimeout(timer.current);
+  }, []);
+  const setPin = (next: boolean) => {
+    setPinned(next);
+    setPeek(false);
+    try {
+      window.localStorage.setItem(RAIL_KEY, next ? 'open' : 'closed');
+    } catch {
+      /* storage unavailable */
+    }
+  };
+  const enter = () => {
+    window.clearTimeout(timer.current);
+    if (!pinned) timer.current = window.setTimeout(() => setPeek(true), 120);
+  };
+  const leave = () => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setPeek(false), 250);
+  };
+  const open = pinned || peek;
+  const select = (fn: () => void) => () => {
+    fn();
+    if (!pinned) setPeek(false);
+  };
+
   return (
-    <nav aria-label={label} className="no-scrollbar sticky top-[60px] hidden sm:block h-[calc(100dvh-60px)] w-[88px] shrink-0 overflow-y-auto overscroll-contain border-r border-line pb-24 sm:w-[220px] lg:w-[260px] md:pb-6">
-      <p className="hidden px-4 pb-1 pt-5 text-2xs font-semibold uppercase tracking-[0.14em] text-ink-muted sm:block">{label}</p>
-      {back && (
-        <button type="button" onClick={back.onSelect} className="flex min-h-[48px] w-full items-center justify-center gap-1.5 px-2 text-xs font-semibold text-accent-ink hover:text-ink sm:justify-start sm:px-4 sm:text-sm">
-          <ArrowLeft className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
-          <span className="truncate">{back.label}</span>
-        </button>
-      )}
-      <ul className="space-y-0.5 px-1.5 py-1 sm:px-2.5">
-        {items.map((item) => (
-          <li key={item.key}>
-            <button
-              type="button"
-              onClick={item.onSelect}
-              aria-current={item.active ? 'true' : undefined}
-              className={`relative flex w-full flex-col items-center gap-1.5 rounded-[12px] px-1 py-2.5 text-center transition-colors duration-fast sm:flex-row sm:gap-3 sm:px-2 sm:text-left ${
-                item.active ? 'bg-surface text-ink shadow-[0_1px_2px_rgb(var(--shadow)/0.08)] ring-1 ring-line' : 'text-ink-muted hover:bg-surface-2/70 hover:text-ink'
-              }`}
-            >
-              {item.visual}
-              <span className="min-w-0 flex-1">
-                <span className={`block text-[11px] leading-tight sm:truncate sm:text-sm ${item.active ? 'font-bold' : 'font-medium'}`}>{item.label}</span>
-                {item.sub && <span className="mt-0.5 hidden truncate text-xs text-ink-muted sm:block">{item.sub}</span>}
-              </span>
-              <span className={`tabular text-[10px] font-semibold sm:text-xs ${item.count ? '' : 'opacity-60'} ${item.active ? 'text-accent-ink' : ''}`}>{item.count}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-      {tools && <div className="mx-4 hidden border-t border-line pb-4 pt-5 lg:block">{tools}</div>}
-    </nav>
+    <div
+      className={`sticky top-[60px] z-30 hidden h-[calc(100dvh-60px)] shrink-0 transition-[width] duration-base sm:block ${pinned ? 'sm:w-[220px] lg:w-[260px]' : 'w-[60px]'}`}
+      onMouseEnter={enter}
+      onMouseLeave={leave}
+      onFocus={enter}
+      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && leave()}
+    >
+      <nav
+        aria-label={label}
+        className={`no-scrollbar h-full overflow-y-auto overscroll-contain border-r border-line bg-bg pb-6 ${
+          !pinned && peek ? 'absolute left-0 top-0 w-[260px] shadow-[24px_0_48px_-30px_rgb(var(--shadow)/0.7)]' : 'w-full'
+        }`}
+      >
+        <div className={`flex items-center gap-1 pt-3 ${open ? 'justify-between pl-4 pr-2' : 'justify-center'}`}>
+          {open && <p className="min-w-0 truncate pt-2 text-2xs font-semibold uppercase tracking-[0.14em] text-ink-muted">{label}</p>}
+          <button
+            type="button"
+            onClick={() => setPin(!pinned)}
+            aria-expanded={pinned}
+            aria-label={pinned ? 'Fold the areas panel' : 'Keep the areas panel open'}
+            title={pinned ? 'Fold panel' : 'Keep panel open'}
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-muted hover:bg-surface-2 hover:text-ink"
+          >
+            <Menu className="h-[18px] w-[18px]" strokeWidth={2} aria-hidden="true" />
+          </button>
+        </div>
+        {open ? (
+          <>
+            {back && (
+              <button type="button" onClick={select(back.onSelect)} className="flex min-h-[48px] w-full items-center justify-start gap-1.5 px-4 text-sm font-semibold text-accent-ink hover:text-ink">
+                <ArrowLeft className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+                <span className="truncate">{back.label}</span>
+              </button>
+            )}
+            <ul className="space-y-0.5 px-2.5 py-1">
+              {items.map((item) => (
+                <li key={item.key}>
+                  <button
+                    type="button"
+                    onClick={select(item.onSelect)}
+                    aria-current={item.active ? 'true' : undefined}
+                    className={`relative flex w-full flex-row items-center gap-3 rounded-[12px] px-2 py-2.5 text-left transition-colors duration-fast ${
+                      item.active ? 'bg-surface text-ink shadow-[0_1px_2px_rgb(var(--shadow)/0.08)] ring-1 ring-line' : 'text-ink-muted hover:bg-surface-2/70 hover:text-ink'
+                    }`}
+                  >
+                    {item.visual}
+                    <span className="min-w-0 flex-1">
+                      <span className={`block truncate text-sm leading-tight ${item.active ? 'font-bold' : 'font-medium'}`}>{item.label}</span>
+                      {item.sub && <span className="mt-0.5 block truncate text-xs text-ink-muted">{item.sub}</span>}
+                    </span>
+                    <span className={`tabular text-xs font-semibold ${item.count ? '' : 'opacity-60'} ${item.active ? 'text-accent-ink' : ''}`}>{item.count}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {tools && <div className="mx-4 hidden border-t border-line pb-4 pt-5 lg:block">{tools}</div>}
+          </>
+        ) : (
+          // Folded: thumbnails only; each still picks its region or area.
+          <ul className="space-y-1 px-2 py-2">
+            {back && (
+              <li>
+                <button type="button" onClick={back.onSelect} title={back.label} aria-label={back.label} className="flex h-11 w-11 items-center justify-center rounded-[10px] text-accent-ink hover:bg-surface-2">
+                  <ArrowLeft className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+                </button>
+              </li>
+            )}
+            {items.map((item) => (
+              <li key={item.key}>
+                <button
+                  type="button"
+                  onClick={item.onSelect}
+                  aria-current={item.active ? 'true' : undefined}
+                  aria-label={`${item.label}: ${item.count}`}
+                  title={`${item.label} · ${item.count}`}
+                  className={`flex rounded-[12px] p-0.5 ${item.active ? 'ring-2 ring-accent' : 'hover:ring-1 hover:ring-line'}`}
+                >
+                  {item.visual}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </nav>
+    </div>
   );
 }
 

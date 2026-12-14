@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { BrowseAreas } from '@/components/layout/BrowseAreas';
 import { ArrowRight, SlidersHorizontal } from 'lucide-react';
 import type { Property } from '@/lib/data/types';
 import { ExploreCard } from '@/components/explore/ExploreCard';
@@ -143,6 +144,7 @@ export function LandingView({ page, all }: { page: LandingPage; all: LandingPage
   return (
     <main id="main" className="mx-auto max-w-container px-4 pb-20 pt-4 sm:px-6 sm:pt-6 lg:px-8" data-testid="landing">
       <JsonLd data={jsonLd} />
+      <BrowseAreas zone={page.place.kind === 'city' ? undefined : page.place.zone} corridorId={page.place.kind === 'area' ? page.place.corridor.id : undefined} />
       <Breadcrumbs items={crumbs} />
 
       <header className="mt-6 max-w-3xl">

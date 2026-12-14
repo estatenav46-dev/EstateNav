@@ -5,6 +5,7 @@ import { JsonLd } from '@/components/ui/JsonLd';
 import { getCorridors, getDevelopers, getListingCards, getOfficeHubs, getPublishedProperty, getSettings } from '@/lib/data/cached';
 import { breadcrumbJsonLd, faqJsonLd, pageOpenGraph, propertyBreadcrumbs, propertyFaqs, propertyJsonLd, propertyListingJsonLd, propertyPlaceJsonLd, propertySeo } from '@/lib/seo';
 import { similarProperties } from '@/lib/similar';
+import { BrowseAreas } from '@/components/layout/BrowseAreas';
 
 export const revalidate = 3600;
 
@@ -50,6 +51,7 @@ export default async function PropertyPage({ params }: { params: { slug: string 
       <JsonLd
         data={[propertyListingJsonLd(property), propertyJsonLd(property), propertyPlaceJsonLd(property), faqJsonLd(propertyFaqs(property)), breadcrumbJsonLd(propertyBreadcrumbs(property, corridors))].filter(Boolean)}
       />
+      <BrowseAreas currentSlug={property.slug} corridorId={property.corridorId} />
       <PropertyDetail
         property={property}
         developer={developers.find((d) => d.id === property.developerId) ?? null}
