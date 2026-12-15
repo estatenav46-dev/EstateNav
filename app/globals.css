@@ -94,6 +94,13 @@
   body {
     @apply bg-bg font-sans text-base text-ink antialiased;
     overflow-x: hidden;
+    /* RERA numbers and links wrap instead of running off a narrow phone. */
+    overflow-wrap: break-word;
+  }
+
+  /* Phones: a long name inside a grid is cut short or wraps; it never makes the page wider than the screen. */
+  @media (max-width: 639px) {
+    :where(.grid) > :where(*) { min-width: 0; }
   }
 
   h1, h2, h3, h4 {

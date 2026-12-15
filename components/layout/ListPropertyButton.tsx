@@ -38,7 +38,7 @@ export function ListPropertyButton({ whatsapp }: { whatsapp: string }) {
         className="inline-flex h-10 items-center gap-1 whitespace-nowrap rounded-[var(--radius)] bg-forest px-3 dark:ring-1 dark:ring-inset dark:ring-white/20 text-[13px] font-semibold text-forest-on transition-[transform,filter] hover:brightness-110 active:scale-[0.97] sm:h-11 sm:gap-1.5 sm:px-4 sm:text-sm"
       >
         <Plus className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
-        <span className="sm:hidden">List property</span>
+        <span className="sm:hidden">List<span className="max-[359px]:sr-only"> property</span></span>
         <span className="hidden sm:inline">List your property</span>
         <ChevronDown className={`hidden h-3.5 w-3.5 transition-transform sm:block ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>

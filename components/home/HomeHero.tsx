@@ -134,8 +134,10 @@ export function HomeHero({ corridors }: { corridors: Corridor[] }) {
       if (el) setPill({ x: el.offsetLeft, w: el.offsetWidth });
     };
     measure();
-    window.addEventListener('resize', measure);
-    return () => window.removeEventListener('resize', measure);
+    // Tabs also change width when the web font arrives, not only when the window does.
+    const ro = new ResizeObserver(measure);
+    tabRefs.current.forEach((el) => el && ro.observe(el));
+    return () => ro.disconnect();
   }, [seg]);
 
   useEffect(() => {
@@ -212,7 +214,7 @@ export function HomeHero({ corridors }: { corridors: Corridor[] }) {
     seg !== 'commercial' && picker('purpose', 'Buying for', 'Stay or investment', PURPOSES.map((p) => ({ value: p.id, label: p.label, patch: { lens: [...p.lenses] } }))),
   ].filter((x): x is ReturnType<typeof picker> => Boolean(x) && (x as ReturnType<typeof picker>).options.length > 1);
   const pillClass = (on: boolean) =>
-    `h-10 shrink-0 whitespace-nowrap rounded-full border px-3.5 text-[13px] font-semibold ${on ? 'border-accent-ink bg-accent-soft text-accent-ink' : 'border-line bg-surface-2 text-ink hover:border-line-strong'} data-[open=true]:border-accent-ink`;
+    `h-10 shrink-0 whitespace-nowrap rounded-full border px-3 text-[13px] sm:px-3.5 font-semibold ${on ? 'border-accent-ink bg-accent-soft text-accent-ink' : 'border-line bg-surface-2 text-ink hover:border-line-strong'} data-[open=true]:border-accent-ink`;
   const pillLabel = (text: string) => (
     <span className="inline-flex items-center gap-1">
       {text}
@@ -270,7 +272,7 @@ export function HomeHero({ corridors }: { corridors: Corridor[] }) {
                   role="tab"
                   aria-selected={seg === id}
                   onClick={() => chooseSeg(id)}
-                  className={`relative z-10 inline-flex min-h-[40px] flex-1 items-center justify-center gap-2 rounded-[10px] px-4 text-sm font-semibold transition-colors duration-slow sm:min-h-[46px] sm:flex-none sm:px-5 ${seg === id ? (pill.w ? 'text-ink' : 'bg-surface text-ink') : 'text-ink-muted hover:text-ink'}`}
+                  className={`relative z-10 inline-flex min-h-[40px] flex-auto items-center justify-center gap-2 rounded-[10px] px-2 text-sm font-semibold transition-colors duration-slow sm:min-h-[46px] sm:flex-none sm:px-5 ${seg === id ? (pill.w ? 'text-ink' : 'bg-surface text-ink') : 'text-ink-muted hover:text-ink'}`}
                 >
                   <NeedIcon name={SEGMENTS[id].icon} className="hidden h-[18px] w-[18px] sm:block" />
                   {SEGMENTS[id].tab}
@@ -295,9 +297,9 @@ export function HomeHero({ corridors }: { corridors: Corridor[] }) {
               inputClassName="h-[48px] rounded-[12px] border border-transparent bg-surface text-[15px] sm:h-[60px] sm:rounded-[20px] sm:border-line sm:text-base"
             />
             <div className="mx-2 border-t border-line sm:hidden" />
-            {/* Filters as small pills (scroll sideways on phones), with the button beside them. */}
-            <div className="mt-1.5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-1.5 sm:mt-2 sm:grid-cols-1 sm:gap-2">
-              <div className="no-scrollbar -my-1 flex gap-1.5 overflow-x-auto py-1 pr-6 [mask-image:linear-gradient(to_right,#000_85%,transparent)] sm:flex-wrap sm:overflow-visible sm:pr-0 sm:[mask-image:none]">
+            {/* Filters as small pills that wrap, so all of them show; the button sits under them. */}
+            <div className="mt-1.5 grid grid-cols-1 gap-2 sm:mt-2">
+              <div className="flex flex-wrap gap-1.5">
                 <Select
                   label={copy.fieldLabel}
                   value={picked.id}
@@ -326,15 +328,15 @@ export function HomeHero({ corridors }: { corridors: Corridor[] }) {
                   startNavProgress();
                   router.push(`/properties?${serializeListingState(filters)}`);
                 }}
-                className="btn-primary min-h-[44px] rounded-[12px] px-4 sm:min-h-[48px] sm:w-full sm:px-6"
+                className="btn-primary min-h-[44px] w-full rounded-[12px] px-4 sm:min-h-[48px] sm:px-6"
               >
-                Show {count}<span className="hidden sm:inline"> {count === 1 ? copy.noun[0] : copy.noun[1]}</span>
+                Show {count} {count === 1 ? copy.noun[0] : copy.noun[1]}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
           </div>
 
-          <ul className="rise-in mt-2.5 flex flex-nowrap gap-x-3 text-[11.5px] text-ink-muted sm:mt-5 sm:flex-wrap sm:gap-x-6 sm:gap-y-2 sm:text-sm" style={{ '--d': '680ms' } as CSSProperties}>
+          <ul className="rise-in mt-2.5 flex flex-wrap gap-x-3 gap-y-1 text-[11.5px] text-ink-muted sm:mt-5 sm:flex-wrap sm:gap-x-6 sm:gap-y-2 sm:text-sm" style={{ '--d': '680ms' } as CSSProperties}>
             {[
               ['K-RERA details on every project', 'K-RERA verified'],
               ['Zero buyer brokerage', 'Zero brokerage'],

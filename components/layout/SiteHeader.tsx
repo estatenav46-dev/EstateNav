@@ -43,12 +43,13 @@ const NAV = [
 
 function Wordmark() {
   return (
-    <Link href="/" className="group flex shrink-0 items-center gap-2.5" aria-label="EstateNav home">
+    // On narrow phones the lettering gives way, so the header never gets wider than the screen.
+    <Link href="/" className="group flex min-w-0 items-center gap-2 sm:shrink-0 sm:gap-2.5" aria-label="EstateNav home">
       {/* The building mark in white on brand green: clear on the light header and, with a faint ring, on the dark one. */}
       <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full ring-1 ring-black/5 transition-transform duration-base ease-out group-hover:-translate-y-px dark:ring-white/20">
         <Image src="/logo-mark.png" alt="" width={40} height={40} className="h-full w-full" priority />
       </span>
-      <BrandWordmark className="h-[18px] w-[121px] text-accent dark:text-ink sm:h-[21px] sm:w-[142px]" />
+      <BrandWordmark className="h-[18px] w-[121px] min-w-0 text-accent dark:text-ink sm:h-[21px] sm:w-[142px]" />
     </Link>
   );
 }
