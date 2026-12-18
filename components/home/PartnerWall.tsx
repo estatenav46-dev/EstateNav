@@ -103,7 +103,7 @@ export function PartnerWall({ developers, projectCounts }: { developers: Develop
   const rows = moving ? [partners.filter((_, i) => i % 2 === 0), partners.filter((_, i) => i % 2 === 1)] : [];
 
   return (
-    <section aria-labelledby="partners-title" className="pt-12 sm:pt-14 lg:pt-16">
+    <section id="partners" aria-labelledby="partners-title" className="scroll-mt-24 pt-12 sm:pt-14 lg:pt-16">
       <div className="mx-auto max-w-container px-4 sm:px-6 lg:px-8">
         {/* The rows pause on hover and keyboard focus, and stand still with reduced motion (globals.css). */}
         <SectionHeading kicker="The developers we work with" id="partners-title" title="Official channel partners" />

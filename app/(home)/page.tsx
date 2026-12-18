@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { HomeHero } from '@/components/home/HomeHero';
 import { MarketTicker } from '@/components/home/MarketTicker';
 import { RegionTiles } from '@/components/home/RegionTiles';
+import { HomeShortcuts } from '@/components/home/HomeShortcuts';
 import { NeedTiles } from '@/components/home/NeedTiles';
 import { TechParkTiles } from '@/components/home/TechParkTiles';
 import { HomeCatalogue } from '@/components/home/HomeCatalogue';
@@ -48,6 +49,7 @@ export default async function HomePage() {
       <HomeHero corridors={corridors} />
       <MarketTicker snapshots={snapshots} corridors={corridors} />
       <SavedRail />
+      <HomeShortcuts />
       <RegionTiles properties={properties} advisorName={settings.agent.name} whatsapp={settings.contact.whatsapp} />
       <NeedTiles properties={properties} />
       <TechParkTiles properties={properties} whatsapp={settings.contact.whatsapp} />

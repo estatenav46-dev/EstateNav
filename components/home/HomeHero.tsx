@@ -4,9 +4,9 @@ import { useHomeCatalogue } from './HomeCatalogue';
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { ArrowRight, Check, ChevronDown, Sparkles } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown, Search, Sparkles } from 'lucide-react';
 import type { Corridor, Property } from '@/lib/data/types';
-import { applyListing, DEFAULT_LISTING_STATE, POSSESSION_OPTIONS, PURPOSES, serializeListingState, sortListings, type ListingState, type PossessionBucket } from '@/lib/listingFilters';
+import { applyListing, DEFAULT_LISTING_STATE, POSSESSION_OPTIONS, PURPOSES, purposeOf, serializeListingState, sortListings, type ListingState, type PossessionBucket } from '@/lib/listingFilters';
 import { liveZones } from '@/lib/regions';
 import { matchesSegment } from '@/lib/property';
 import { SALE_BUDGET_CHOICES } from '@/lib/categories';
@@ -17,6 +17,8 @@ import { Select } from '@/components/ui/Select';
 import { NeedIcon, type NeedIconName } from '@/components/icons/NeedIcons';
 import { startNavProgress } from '@/components/ui/NavProgress';
 import { HeroShowcase } from './HeroShowcase';
+import { MobileSearch } from './MobileSearch';
+import { readSearch, STARTER_QUESTIONS } from '@/lib/assistant/answer';
 
 type Seg = 'residential' | 'plot' | 'commercial';
 type Choice = { id: string; label: string; patch: Partial<ListingState> };
@@ -69,6 +71,13 @@ const SEGMENTS: Record<Seg, { tab: string; icon: NeedIconName; noun: [string, st
   },
 };
 const SEG_IDS = Object.keys(SEGMENTS) as Seg[];
+// The assistant's questions that are searches (not "Is there any brokerage?" or "Talk to an advisor").
+const SEARCH_STARTERS = STARTER_QUESTIONS.filter((q) => !/brokerage|advisor/i.test(q));
+const listingKeys = Object.keys(DEFAULT_LISTING_STATE) as (keyof ListingState)[];
+// The search fields each phone filter row stands for: picking a chip there replaces what the
+// typed question set for those fields.
+const GROUP_FIELDS: Record<string, (keyof ListingState)[]> = { choice: ['min', 'max', 'sizeMin'], bhk: ['bhk'], zone: ['zone', 'corridors', 'loc'], pos: ['possession', 'status'], purpose: ['lens'] };
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 // The extra filters under the search, and which tabs show them.
 type Extra = { bhk: string; zone: string; pos: PossessionBucket; purpose: string };
@@ -103,6 +112,9 @@ export function HomeHero({ corridors }: { corridors: Corridor[] }) {
   const [hold, setHold] = useState(false);
   const [hiddenTab, setHiddenTab] = useState(false);
   const [onScreen, setOnScreen] = useState(true);
+  const [phoneSearch, setPhoneSearch] = useState(false);
+  // Phone filter rows the visitor set by hand since the search text last changed.
+  const [manual, setManual] = useState<string[]>([]);
   const sectionRef = useRef<HTMLElement>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [pill, setPill] = useState({ x: 0, w: 0 });
@@ -223,6 +235,57 @@ export function HomeHero({ corridors }: { corridors: Corridor[] }) {
   );
   const timerKey = `${seg}-${index}-${tick}`;
 
+  // Phone search: typed text is read the way the assistant reads a question ("3 BHK under 1.5 Cr
+  // near Manyata"). What it understood becomes filters; text it can't read is searched by name.
+  const smart = useMemo(() => (query.trim() ? readSearch(query, properties, corridors) : null), [query, properties, corridors]);
+  const smartPatch: Partial<ListingState> = smart?.filtered
+    ? Object.fromEntries(listingKeys.filter((k) => k !== 'view' && !same(smart.state[k], DEFAULT_LISTING_STATE[k]) && !manual.some((g) => GROUP_FIELDS[g].includes(k))).map((k) => [k, smart.state[k]]))
+    : {};
+  const phoneFilters: ListingState = smart?.filtered ? { ...filters, ...smartPatch, q: '' } : filters;
+  const phoneCount = applyListing(properties, phoneFilters).length;
+  const smartSets = (key: string) => GROUP_FIELDS[key].some((k) => k in smartPatch);
+  const onPhoneQuery = (text: string) => {
+    setQuery(text);
+    setManual([]);
+  };
+  // Each row of chips: counts with everything else chosen (typed question included); the selected
+  // chip is what the question asked for until the visitor picks another.
+  const phoneGroup = (key: string, label: string, value: string, list: { value: string; label: string; patch: Partial<ListingState> }[], set: (v: string) => void) => {
+    const unset = Object.fromEntries(GROUP_FIELDS[key].map((k) => [k, DEFAULT_LISTING_STATE[k]]));
+    const options = list
+      .map((o) => ({ value: o.value, label: o.label, count: applyListing(properties, { ...phoneFilters, ...unset, ...o.patch }).length }))
+      .filter((o, i) => i === 0 || o.count > 0 || o.value === value);
+    return { key, label, value, options, set: (v: string) => {
+      setManual((m) => (m.includes(key) ? m : [...m, key]));
+      set(v);
+    } };
+  };
+  const st = smart?.state;
+  const phoneGroups = [
+    phoneGroup('choice', copy.fieldLabel, smartSets('choice') && st ? copy.choices.find((c) => c.id !== 'any' && Object.entries(c.patch).every(([k, v]) => same(st[k as keyof ListingState], v)))?.id ?? '' : picked.id, copy.choices.map((c) => ({ value: c.id, label: c.label, patch: { ...copy.choices[0].patch, ...c.patch } })), setChoice),
+    seg === 'residential' && phoneGroup('bhk', 'BHK', smartSets('bhk') && st ? (st.bhk.length === 1 ? String(st.bhk[0]) : '') : extra.bhk, [{ value: '', label: 'Any BHK', patch: { bhk: [] } }, ...BHK_PICKS.map((b) => ({ ...b, patch: { bhk: [Number(b.value)] } }))], (v) => setExtra((e) => ({ ...e, bhk: v }))),
+    phoneGroup('zone', 'Region', smartSets('zone') && st ? st.zone : extra.zone, [{ value: '', label: 'All regions', patch: { zone: '', corridors: [], loc: '' } }, ...zones.map((z) => ({ value: z.id, label: z.short, patch: { zone: z.id, corridors: [], loc: '' } }))], (v) => setExtra((e) => ({ ...e, zone: v }))),
+    phoneGroup('pos', 'Possession', smartSets('pos') && st ? st.possession : extra.pos, [{ value: '', label: 'Any possession', patch: { possession: '' as PossessionBucket, status: [] } }, ...POSSESSION_OPTIONS.map((o) => ({ value: o.value, label: o.label, patch: { possession: o.value, status: [] } }))], (v) => setExtra((e) => ({ ...e, pos: v as PossessionBucket }))),
+    seg !== 'commercial' && phoneGroup('purpose', 'Buying for', smartSets('purpose') && st ? purposeOf(st.lens) : extra.purpose, [{ value: '', label: 'Stay or investment', patch: { lens: [] } }, ...PURPOSES.map((p) => ({ value: p.id, label: p.label, patch: { lens: [...p.lenses] } }))], (v) => setExtra((e) => ({ ...e, purpose: v }))),
+  ].filter((g): g is ReturnType<typeof phoneGroup> => Boolean(g) && (g as ReturnType<typeof phoneGroup>).options.length > 1);
+  const openPhoneSearch = () => {
+    setLocked(true);
+    setPhoneSearch(true);
+  };
+  const runPhoneSearch = () => {
+    setPhoneSearch(false);
+    startNavProgress();
+    router.push(`/properties?${serializeListingState(phoneFilters)}`);
+  };
+  const pickPhoneResult = (href: string) => {
+    setPhoneSearch(false);
+    if (href.startsWith('/properties/')) return router.push(href);
+    const url = new URL(href, 'https://x');
+    Object.entries(params).forEach(([k, v]) => v && !url.searchParams.has(k) && url.searchParams.set(k, v));
+    startNavProgress();
+    router.push(`${url.pathname}?${url.searchParams.toString()}`);
+  };
+
   return (
     <section ref={sectionRef} aria-labelledby="hero-title" data-scrub="exit" data-scrub-span="0.8" className="relative isolate z-10 overflow-x-clip border-b border-line">
       <div className={`mx-auto grid max-w-container gap-4 px-4 pb-8 pt-3 sm:gap-8 sm:px-6 sm:pt-8 ${all.length ? 'lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]' : 'lg:max-w-3xl'} lg:items-center lg:gap-12 lg:px-8 lg:pb-12 lg:pt-10`}>
@@ -281,8 +344,61 @@ export function HomeHero({ corridors }: { corridors: Corridor[] }) {
             </div>
           </div>
 
+          {/* Phones: one search bar; tapping it (or Search) opens the full-screen search. */}
+          <div className="rise-in mt-2 sm:hidden" style={{ '--d': '580ms' } as CSSProperties}>
+            <div className="flex items-center gap-1.5 rounded-[14px] border border-line bg-surface p-1.5 shadow-[0_20px_40px_-30px_rgb(var(--shadow)/0.6)]">
+              <button type="button" onClick={openPhoneSearch} className="flex min-h-[44px] min-w-0 flex-1 items-center gap-2 pl-2 text-left" aria-label="Search by area, project or a question">
+                <Search className="h-[18px] w-[18px] shrink-0 text-accent-ink" aria-hidden="true" />
+                <span className={`truncate text-[15px] ${query ? 'text-ink' : 'text-ink-muted'}`}>{query || copy.placeholder}</span>
+              </button>
+              <button type="button" onClick={openPhoneSearch} className="btn-primary min-h-[44px] shrink-0 rounded-[10px] px-4">
+                Search
+              </button>
+            </div>
+            <div className="no-scrollbar -mx-4 mt-2 flex gap-1.5 overflow-x-auto px-4">
+              {SEARCH_STARTERS.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => {
+                    onPhoneQuery(s);
+                    openPhoneSearch();
+                  }}
+                  className="inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-line bg-surface-2 px-3 text-[12px] font-medium text-ink"
+                >
+                  <Sparkles className="h-3 w-3 text-brass" aria-hidden="true" />
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
+          <MobileSearch
+            open={phoneSearch}
+            onClose={() => setPhoneSearch(false)}
+            segments={SEG_IDS.map((id) => ({ id, label: SEGMENTS[id].tab }))}
+            seg={seg}
+            onSeg={(id) => chooseSeg(id as Seg)}
+            query={query}
+            onQuery={onPhoneQuery}
+            placeholder="Area, project, or ask “2 BHK under 1 Cr”"
+            properties={properties}
+            corridors={corridors}
+            groups={phoneGroups}
+            understood={smart?.filtered ? smart.labels : []}
+            starters={SEARCH_STARTERS}
+            count={phoneCount}
+            noun={copy.noun}
+            onPick={pickPhoneResult}
+            onSubmit={runPhoneSearch}
+            onClear={() => {
+              onPhoneQuery('');
+              setChoice('any');
+              setExtra(NO_EXTRA);
+            }}
+          />
+
           <div
-            className="rise-in relative z-30 mt-2 rounded-[16px] border border-line bg-surface p-1.5 shadow-[0_30px_60px_-40px_rgb(var(--shadow)/0.55)] transition-[box-shadow,border-color] duration-slow focus-within:border-accent-ink/40 focus-within:shadow-[0_30px_70px_-36px_rgb(var(--accent)/0.45)]"
+            className="rise-in relative z-30 mt-2 hidden rounded-[16px] border border-line bg-surface p-1.5 sm:block shadow-[0_30px_60px_-40px_rgb(var(--shadow)/0.55)] transition-[box-shadow,border-color] duration-slow focus-within:border-accent-ink/40 focus-within:shadow-[0_30px_70px_-36px_rgb(var(--accent)/0.45)]"
             style={{ '--d': '580ms' } as CSSProperties}
             onFocusCapture={() => setLocked(true)}
           >

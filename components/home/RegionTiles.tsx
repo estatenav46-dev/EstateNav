@@ -46,10 +46,10 @@ export function RegionTiles({ properties, advisorName, whatsapp }: { properties:
         }
       />
 
-      {/* Same card as "Live close to where you work": two across on phones, four on laptops. */}
-      <ul className="mt-6 grid grid-cols-2 gap-2.5 sm:mt-7 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+      {/* Same card as "Live close to where you work": a sideways row on phones, a grid from tablets. */}
+      <ul className="no-scrollbar -mx-4 mt-6 flex snap-x gap-2.5 overflow-x-auto scroll-px-4 px-4 pb-1 sm:mx-0 sm:mt-7 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
         {tiles.map(({ zone, list, from, areas }, i) => (
-          <Reveal as="li" key={zone.id} index={i} className="min-w-0">
+          <Reveal as="li" key={zone.id} index={i} className="w-[66%] min-w-0 shrink-0 snap-start sm:w-auto">
             <Link
               href={`/properties?zone=${zone.id}`}
               data-track="region"

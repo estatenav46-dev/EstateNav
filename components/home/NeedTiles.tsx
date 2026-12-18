@@ -27,7 +27,7 @@ export function NeedTiles({ properties }: { properties: Property[] }) {
   if (!tiles.length) return null;
 
   return (
-    <section aria-labelledby="needs-title" className="mx-auto max-w-container px-4 pt-12 sm:px-6 sm:pt-14 lg:px-8 lg:pt-16">
+    <section id="needs" aria-labelledby="needs-title" className="mx-auto scroll-mt-24 max-w-container px-4 pt-12 sm:px-6 sm:pt-14 lg:px-8 lg:pt-16">
       <SectionHeading kicker="Browse by need" id="needs-title" title={<>What are you <span className="text-accent-ink">looking for?</span></>} />
 
       <ul className="mt-6 grid gap-3 sm:mt-7 sm:grid-cols-[repeat(auto-fit,minmax(17rem,1fr))]">

@@ -19,7 +19,7 @@ export function TechParkTiles({ properties, whatsapp }: { properties: Property[]
     <section id="tech-parks" aria-labelledby="tech-parks-title" className="mx-auto max-w-container scroll-mt-24 px-4 pt-12 sm:px-6 sm:pt-14 lg:px-8 lg:pt-16">
       <SectionHeading kicker="Search by tech park" id="tech-parks-title" title={<>Live close to <span className="text-accent-ink">where you work</span></>} />
 
-      <ul className="mt-6 grid grid-cols-2 gap-2.5 sm:mt-7 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+      <ul className="no-scrollbar -mx-4 mt-6 flex snap-x gap-2.5 overflow-x-auto scroll-px-4 px-4 pb-1 sm:mx-0 sm:mt-7 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
         {parks.map(({ park, count, near }, i) => {
           // The closest home with a measured distance, else the first match.
           const ranked = near
@@ -27,7 +27,7 @@ export function TechParkTiles({ properties, whatsapp }: { properties: Property[]
             .sort((a, b) => a.m.sortKm - b.m.sortKm);
           const closest = ranked[0];
           return (
-            <Reveal as="li" key={park.id} index={i} className="min-w-0">
+            <Reveal as="li" key={park.id} index={i} className="w-[66%] min-w-0 shrink-0 snap-start sm:w-auto">
               <Link
                 href={`/properties?park=${park.id}`}
                 data-track="techpark"

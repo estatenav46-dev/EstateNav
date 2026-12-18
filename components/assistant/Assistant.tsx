@@ -103,8 +103,8 @@ export function Assistant() {
   const launcherBottom = project
     ? 'bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] lg:bottom-[6.25rem]'
     : trayUp
-      ? 'bottom-[calc(env(safe-area-inset-bottom)+14rem)] md:bottom-[6.25rem]'
-      : 'bottom-[calc(env(safe-area-inset-bottom)+9.5rem)] md:bottom-[6.25rem]';
+      ? 'bottom-[calc(env(safe-area-inset-bottom)+12.75rem)] md:bottom-[6.25rem]'
+      : 'bottom-[calc(env(safe-area-inset-bottom)+8.25rem)] md:bottom-[6.25rem]';
 
   return (
     <>
@@ -120,9 +120,9 @@ export function Assistant() {
         <span className="pointer-events-none hidden whitespace-nowrap rounded-full bg-ink px-3.5 py-2 text-xs font-semibold text-bg opacity-0 shadow-lg transition-opacity duration-base group-hover:opacity-100 group-focus-visible:opacity-100 md:block">
           Ask EstateNav
         </span>
-        <span className="relative flex h-14 w-14 items-center justify-center rounded-full bg-forest text-forest-on shadow-[0_10px_24px_-10px_rgb(0_0_0/0.55)] ring-1 ring-black/10">
-          <BotMessageSquare className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
-          <span className="absolute -right-0.5 -top-0.5 h-3.5 w-3.5 rounded-full bg-brass ring-2 ring-bg" aria-hidden="true" />
+        <span className="relative flex h-11 w-11 items-center justify-center rounded-full bg-forest text-forest-on shadow-[0_10px_24px_-10px_rgb(0_0_0/0.55)] ring-1 ring-black/10 md:h-14 md:w-14">
+          <BotMessageSquare className="h-5 w-5 md:h-6 md:w-6" strokeWidth={1.75} aria-hidden="true" />
+          <span className="absolute -right-0.5 -top-0.5 h-3 w-3 md:h-3.5 md:w-3.5 rounded-full bg-brass ring-2 ring-bg" aria-hidden="true" />
         </span>
       </button>
 

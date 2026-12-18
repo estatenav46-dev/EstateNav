@@ -28,6 +28,7 @@ import { CommuteRadar } from '@/components/property/CommuteRadar';
 import { ChargesTable, PaymentPlan } from '@/components/property/CostBreakdown';
 import { Reveal, Words } from '@/components/Reveal';
 import { ShowMore } from '@/components/property/ShowMore';
+import { ClampText } from '@/components/property/ClampText';
 
 /** One chapter of the project page: a hairline above, a serif title, then its content. */
 function Section({ id, title, children, aside }: { id: string; title: string; children: React.ReactNode; aside?: React.ReactNode }) {
@@ -45,7 +46,7 @@ function Section({ id, title, children, aside }: { id: string; title: string; ch
 }
 
 // How much of each long list shows before "Show all".
-const AMENITY_GROUPS_SHOWN = 4;
+const AMENITY_GROUPS_SHOWN = 2;
 const AMENITIES_PER_GROUP = 4;
 // Specifications, price breakdown, payment plan and more details: two rows, then "Show all".
 const ROWS_SHOWN = 2;
@@ -278,8 +279,9 @@ export default function PropertyDetail({ property, developer, corridors, hubs, s
 
         {(property.description || property.highlights.length > 0) && (
         <Section id="about" title="About the project">
-          {property.description && <Markdown source={property.description} className="max-w-[68ch] text-[0.95rem] leading-relaxed text-ink-muted sm:text-base" />}
-          {property.highlights.length > 0 && (
+          <ClampText
+            more={
+              property.highlights.length > 0 && (
             <>
               <ul className="mt-5 grid gap-x-6 gap-y-3 sm:grid-cols-2">
                 {property.highlights.map((h) => (
@@ -291,7 +293,15 @@ export default function PropertyDetail({ property, developer, corridors, hubs, s
               </ul>
               <p className="mt-3 text-2xs text-ink-muted">Highlights are as stated by the developer.</p>
             </>
-          )}
+              )
+            }
+          >
+            {property.description ? (
+              <Markdown source={property.description} className="max-w-[68ch] text-[0.95rem] leading-relaxed text-ink-muted sm:text-base" />
+            ) : (
+              <p className="text-[0.95rem] text-ink-muted">Highlights of {property.title}, as stated by the developer.</p>
+            )}
+          </ClampText>
         </Section>
         )}
 

@@ -35,10 +35,12 @@ export function ListPropertyButton({ whatsapp }: { whatsapp: string }) {
         aria-controls={menuId}
         data-testid="list-property"
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex h-10 items-center gap-1 whitespace-nowrap rounded-[var(--radius)] bg-forest px-3 dark:ring-1 dark:ring-inset dark:ring-white/20 text-[13px] font-semibold text-forest-on transition-[transform,filter] hover:brightness-110 active:scale-[0.97] sm:h-11 sm:gap-1.5 sm:px-4 sm:text-sm"
+        className="relative inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-[10px] bg-forest px-2.5 dark:ring-1 dark:ring-inset dark:ring-white/20 text-[12px] font-semibold text-forest-on transition-[transform,filter] hover:brightness-110 active:scale-[0.97] sm:h-11 sm:gap-1.5 sm:px-4 sm:text-sm"
       >
-        <Plus className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
+        <Plus className="h-3.5 w-3.5 sm:h-4 sm:w-4" strokeWidth={2.2} aria-hidden="true" />
         <span className="sm:hidden">List<span className="max-[359px]:sr-only"> property</span></span>
+        {/* Phones: a small "Free" tag on the corner, so owners know listing costs nothing. */}
+        <span className="absolute -right-1.5 -top-1.5 rounded bg-brass px-1 text-[8.5px] font-bold uppercase leading-[14px] tracking-wide text-white ring-2 ring-bg sm:hidden">Free</span>
         <span className="hidden sm:inline">List your property</span>
         <ChevronDown className={`hidden h-3.5 w-3.5 transition-transform sm:block ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>

@@ -9,9 +9,9 @@ import type { Corridor, Property } from '@/lib/data/types';
 import { liveZones, zoneOfCorridor } from '@/lib/regions';
 import { parksWithHomes } from '@/lib/techParks';
 
-type Suggestion = { key: string; group: 'Regions' | 'Areas' | 'Tech parks' | 'Locations' | 'Projects'; label: string; hint: string; href: string; img?: string; /** Extra words it answers to. */ terms?: string };
+export type Suggestion = { key: string; group: 'Regions' | 'Areas' | 'Tech parks' | 'Locations' | 'Projects'; label: string; hint: string; href: string; img?: string; /** Extra words it answers to. */ terms?: string };
 
-const ICON = { Regions: Navigation, Areas: MapPin, 'Tech parks': Briefcase, Locations: MapPin, Projects: Building2 };
+export const ICON = { Regions: Navigation, Areas: MapPin, 'Tech parks': Briefcase, Locations: MapPin, Projects: Building2 };
 
 // Other names buyers type for a park ("ITPB", "Embassy Tech Village"…).
 const PARK_TERMS: Record<string, string> = {
@@ -24,7 +24,7 @@ const PARK_TERMS: Record<string, string> = {
   golflinks: 'embassy golf links domlur',
 };
 
-function buildIndex(properties: Property[], corridors: Corridor[]): Suggestion[] {
+export function buildIndex(properties: Property[], corridors: Corridor[]): Suggestion[] {
   const out: Suggestion[] = [];
   for (const z of liveZones(properties)) {
     const n = properties.filter((p) => zoneOfCorridor(p.corridorId) === z.id).length;
@@ -57,6 +57,19 @@ function buildIndex(properties: Property[], corridors: Corridor[]): Suggestion[]
   return out;
 }
 
+/** Places, parks and projects matching what was typed: a few of each kind; regions when empty. */
+export function matchSuggestions(index: Suggestion[], query: string): Suggestion[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return index.filter((s) => s.group === 'Regions');
+  // Same word handling as the results ("2bhk", "flats in whitefield", accents, punctuation).
+  const tokens = nameTokens(q);
+  if (!tokens.length) return index.filter((s) => s.group === 'Regions');
+  const hits = index.filter((s) => tokens.every((t) => searchText(`${s.label} ${s.hint} ${s.terms ?? ''}`).includes(t)));
+  // Keep the list short: a few of each kind.
+  const perGroup: Record<string, number> = {};
+  return hits.filter((s) => (perGroup[s.group] = (perGroup[s.group] ?? 0) + 1) <= 4);
+}
+
 type QuickSearchProps = {
   properties: Property[];
   corridors: Corridor[];
@@ -87,16 +100,7 @@ export function QuickSearch({ properties, corridors, id = 'quick-search', classN
   const index = useMemo(() => buildIndex(properties, corridors), [properties, corridors]);
 
   const q = query.trim().toLowerCase();
-  const results = useMemo(() => {
-    if (!q) return index.filter((s) => s.group === 'Regions');
-    // Same word handling as the results ("2bhk", "flats in whitefield", accents, punctuation).
-    const tokens = nameTokens(q);
-    if (!tokens.length) return index.filter((s) => s.group === 'Regions');
-    const hits = index.filter((s) => tokens.every((t) => searchText(`${s.label} ${s.hint} ${s.terms ?? ''}`).includes(t)));
-    // Keep the list short: a few of each kind.
-    const perGroup: Record<string, number> = {};
-    return hits.filter((s) => (perGroup[s.group] = (perGroup[s.group] ?? 0) + 1) <= 4);
-  }, [index, q]);
+  const results = useMemo(() => matchSuggestions(index, q), [index, q]);
 
   useEffect(() => setActive(-1), [q]);
   useEffect(() => {

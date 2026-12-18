@@ -34,8 +34,9 @@ export function WhatsAppFloat({ agentName: _agentName }: { agentName: string }) 
       <span className="pointer-events-none hidden whitespace-nowrap rounded-full bg-ink px-3.5 py-2 text-xs font-semibold text-bg opacity-0 shadow-lg transition-opacity duration-base group-hover:opacity-100 group-focus-visible:opacity-100 md:block">
         {topic ? 'Enquire about this project' : 'Chat on WhatsApp'}
       </span>
-      <span className="relative flex h-14 w-14 items-center justify-center rounded-full bg-white shadow-[0_10px_24px_-10px_rgb(0_0_0/0.45)] ring-1 ring-black/5">
-        <WhatsAppGlyph size={34} />
+      {/* Smaller on phones, where it sits over the listings. */}
+      <span className="relative flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-[0_10px_24px_-10px_rgb(0_0_0/0.45)] ring-1 ring-black/5 md:h-14 md:w-14">
+        <WhatsAppGlyph size={34} className="h-[26px] w-[26px] md:h-[34px] md:w-[34px]" />
       </span>
     </a>
   );

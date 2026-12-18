@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import type { Corridor, Property } from '@/lib/data/types';
-import { APPROVAL_OPTIONS, BHK_CHOICES, POSSESSION_OPTIONS, PURPOSES, purposeOf, SORT_OPTIONS, STATUS_OPTIONS, type ListingState } from '@/lib/listingFilters';
+import { APPROVAL_OPTIONS, BHK_CHOICES, POSSESSION_OPTIONS, PSF_CHOICES, psfOf, PURPOSES, purposeOf, SORT_OPTIONS, STATUS_OPTIONS, type ListingState } from '@/lib/listingFilters';
 import { bhkLabel } from '@/lib/property';
 import { TYPE_CHIPS } from '@/lib/categories';
 import { BudgetRange } from '@/components/search/BudgetRange';
@@ -21,7 +21,7 @@ type Props = {
   idPrefix: string;
 };
 
-type TabId = 'sort' | 'type' | 'budget' | 'bhk' | 'purpose' | 'area' | 'park' | 'possession' | 'size' | 'builder' | 'amenities' | 'approvals';
+type TabId = 'sort' | 'type' | 'budget' | 'psf' | 'bhk' | 'purpose' | 'area' | 'park' | 'possession' | 'size' | 'builder' | 'amenities' | 'approvals';
 
 const toggle = <T,>(list: T[], value: T) => (list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
 
@@ -73,6 +73,7 @@ export function FilterPanel({ state, update, corridors, properties, idPrefix }: 
     { id: 'sort', label: 'Sort', active: state.sort !== 'relevance' },
     { id: 'type', label: 'Property type', active: Boolean(state.seg) || state.ptype.length > 0 },
     { id: 'budget', label: 'Budget', active: state.min != null || state.max != null },
+    { id: 'psf', label: 'Price per sq.ft', active: state.psfMin != null || state.psfMax != null },
     ...(showBhk ? [{ id: 'bhk' as const, label: 'BHK', active: state.bhk.length > 0 }] : []),
     { id: 'purpose', label: 'Buying for', active: state.lens.length > 0 },
     { id: 'area', label: 'Area', active: state.corridors.length > 0 || Boolean(state.q) },
@@ -148,6 +149,37 @@ export function FilterPanel({ state, update, corridors, properties, idPrefix }: 
           <>
             <Heading>{rent ? 'Monthly budget' : 'Budget'}</Heading>
             <BudgetRange idPrefix={`${idPrefix}-budget`} rent={rent} min={state.min} max={state.max} onChange={(min, max) => update({ min, max })} />
+          </>
+        )}
+
+        {current === 'psf' && (
+          <>
+            <Heading>Price per sq.ft</Heading>
+            <Radio name={`${idPrefix}-psf`} checked={state.psfMin == null && state.psfMax == null} onChange={() => update({ psfMin: null, psfMax: null })} label="Any" />
+            {PSF_CHOICES.map((c) => (
+              <Radio
+                key={c.id}
+                name={`${idPrefix}-psf`}
+                checked={state.psfMin === c.min && state.psfMax === c.max}
+                onChange={() => update({ psfMin: c.min, psfMax: c.max })}
+                label={c.label}
+                hint={properties.filter((p) => {
+                  const v = psfOf(p);
+                  return v != null && (c.min == null || v >= c.min) && (c.max == null || v <= c.max);
+                }).length}
+              />
+            ))}
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <label className="text-xs text-ink-muted">
+                From ₹
+                <input type="number" inputMode="numeric" min={0} step={500} value={state.psfMin ?? ''} onChange={(e) => update({ psfMin: e.target.value ? Number(e.target.value) : null })} placeholder="Any" className="field mt-1 font-mono" />
+              </label>
+              <label className="text-xs text-ink-muted">
+                To ₹
+                <input type="number" inputMode="numeric" min={0} step={500} value={state.psfMax ?? ''} onChange={(e) => update({ psfMax: e.target.value ? Number(e.target.value) : null })} placeholder="Any" className="field mt-1 font-mono" />
+              </label>
+            </div>
+            <p className="mt-3 text-xs text-ink-muted">Only projects with a published per-sq.ft price are counted.</p>
           </>
         )}
 

@@ -230,6 +230,15 @@ function readFilters(q: string, data: AssistantData): Parsed {
   return { state: s, labels, filtered };
 }
 
+/**
+ * Reads a typed search the way the assistant does ("3 BHK under ₹1.5 Cr in Whitefield", "plots
+ * near Manyata") into Explore filters, with short labels for what it understood. `filtered` is
+ * false when nothing in the text is a filter, so the text should be searched by name instead.
+ */
+export function readSearch(question: string, properties: Property[], corridors: Corridor[]) {
+  return readFilters(norm(question), { properties, corridors, blogs: [], settings: { contact: {}, agent: {} } } as unknown as AssistantData);
+}
+
 /** Projects the question names: "Brigade Orchards", "sobha one world". */
 function namedProjects(q: string, properties: Property[], placeWords: Set<string>): Property[] {
   const squashed = q.replace(/\s/g, '');

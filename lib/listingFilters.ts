@@ -7,7 +7,7 @@ import { DEFAULT_RADIUS, isNearPark, parkMatch, RADIUS_CHOICES, techParkById } f
 // One filter engine for home search, the explore page and the "relax filter" suggestions.
 // Filtering runs in memory over the published catalogue.
 
-export type ListingSort = 'relevance' | 'price-asc' | 'price-desc' | 'possession' | 'newest';
+export type ListingSort = 'relevance' | 'price-asc' | 'price-desc' | 'psf-asc' | 'psf-desc' | 'possession' | 'newest';
 export type PossessionBucket = '' | 'ready' | '12m' | '1-3y' | '3y+';
 export type ListingView = 'grid' | 'list';
 export type StatusKey = 'ready' | 'under-construction' | 'pre-launch' | 'new-launch';
@@ -25,6 +25,9 @@ export interface ListingState {
   max: number | null;
   sizeMin: number | null;
   sizeMax: number | null;
+  /** Price per sq.ft range (sale listings with a per-sq.ft price). */
+  psfMin: number | null;
+  psfMax: number | null;
   possession: PossessionBucket;
   status: StatusKey[];
   amenities: string[];
@@ -39,13 +42,15 @@ export interface ListingState {
   park: string;
   /** How far from the tech park, in km. */
   parkKm: number;
+  /** Nearest to the visitor first ("Near me"). The location itself stays in the browser (lib/near.ts). */
+  near: boolean;
   sort: ListingSort;
   view: ListingView;
 }
 
 export const DEFAULT_LISTING_STATE: ListingState = {
-  seg: '', q: '', zone: '', corridors: [], loc: '', bhk: [], min: null, max: null, sizeMin: null, sizeMax: null,
-  possession: '', status: [], amenities: [], approvals: [], verified: false, lens: [], dev: [], ptype: [], park: '', parkKm: DEFAULT_RADIUS, sort: 'relevance', view: 'grid',
+  seg: '', q: '', zone: '', corridors: [], loc: '', bhk: [], min: null, max: null, sizeMin: null, sizeMax: null, psfMin: null, psfMax: null,
+  possession: '', status: [], amenities: [], approvals: [], verified: false, lens: [], dev: [], ptype: [], park: '', parkKm: DEFAULT_RADIUS, near: false, sort: 'relevance', view: 'grid',
 };
 
 export const SALE_BUDGETS = [5_000_000, 7_500_000, 10_000_000, 12_500_000, 15_000_000, 20_000_000, 30_000_000, 50_000_000];
@@ -72,9 +77,26 @@ export const SORT_OPTIONS: { value: ListingSort; label: string }[] = [
   { value: 'relevance', label: 'Relevance' },
   { value: 'price-asc', label: 'Price: low to high' },
   { value: 'price-desc', label: 'Price: high to low' },
+  { value: 'psf-asc', label: 'Price per sq.ft: low to high' },
+  { value: 'psf-desc', label: 'Price per sq.ft: high to low' },
   { value: 'possession', label: 'Possession: soonest' },
   { value: 'newest', label: 'Newest' },
 ];
+
+/** Price per sq.ft ranges offered as one tap. */
+export const PSF_CHOICES: { id: string; label: string; min: number | null; max: number | null }[] = [
+  { id: 'u6', label: 'Under ₹6,000', min: null, max: 6000 },
+  { id: '6-8', label: '₹6,000 – 8,000', min: 6000, max: 8000 },
+  { id: '8-10', label: '₹8,000 – 10,000', min: 8000, max: 10000 },
+  { id: '10-12', label: '₹10,000 – 12,000', min: 10000, max: 12000 },
+  { id: '12+', label: '₹12,000 +', min: 12000, max: null },
+];
+
+/** The listing's price per sq.ft, or null (price on request, rentals, or not set in the admin). */
+export function psfOf(property: Property): number | null {
+  if (property.priceOnRequest || property.transaction === 'rent' || property.priceMin <= 1) return null;
+  return property.pricePerSqft && property.pricePerSqft > 0 ? property.pricePerSqft : null;
+}
 
 // Why someone is buying. Each purpose stands for a group of the buyer lenses set in the admin.
 export type Purpose = 'stay' | 'invest';
@@ -198,6 +220,10 @@ export function matchesListing(property: Property, s: ListingState): boolean {
   if ((s.min != null || s.max != null) && property.priceMin <= 1) return false;
   if (!overlaps(property.priceMin, property.priceMax, s.min, s.max)) return false;
   if (!overlaps(property.sizeMin, property.sizeMax, s.sizeMin, s.sizeMax)) return false;
+  if (s.psfMin != null || s.psfMax != null) {
+    const psf = psfOf(property);
+    if (psf == null || (s.psfMin != null && psf < s.psfMin) || (s.psfMax != null && psf > s.psfMax)) return false;
+  }
   if (!matchesPossession(property, s.possession)) return false;
   if (s.status.length && !s.status.includes(statusKey(property))) return false;
   if (s.amenities.some((a) => !property.amenities.includes(a))) return false;
@@ -224,6 +250,13 @@ export function sortListings(properties: Property[], sort: ListingSort): Propert
   list.sort((a, b) => {
     if (sort === 'price-asc') return unpriced(a) - unpriced(b) || a.priceMin - b.priceMin || byRank(a, b);
     if (sort === 'price-desc') return unpriced(a) - unpriced(b) || b.priceMin - a.priceMin || byRank(a, b);
+    // Listings without a per-sq.ft price go last either way.
+    if (sort === 'psf-asc' || sort === 'psf-desc') {
+      const pa = psfOf(a);
+      const pb = psfOf(b);
+      if (pa == null || pb == null) return Number(pa == null) - Number(pb == null) || byRank(a, b);
+      return (sort === 'psf-asc' ? pa - pb : pb - pa) || byRank(a, b);
+    }
     if (sort === 'possession') return possessionMonths(a) - possessionMonths(b) || byRank(a, b);
     if (sort === 'newest') return (b.publishedAt ?? '').localeCompare(a.publishedAt ?? '') || byRank(a, b);
     return byRank(a, b);
@@ -249,7 +282,7 @@ export function applyListing(properties: Property[], state: ListingState): Prope
 export function countActiveFilters(s: ListingState): number {
   return (
     (s.seg ? 1 : 0) + (s.q ? 1 : 0) + s.corridors.length + s.bhk.length + (s.min != null || s.max != null ? 1 : 0) +
-    (s.sizeMin != null || s.sizeMax != null ? 1 : 0) + (s.possession ? 1 : 0) + s.status.length + s.amenities.length +
+    (s.sizeMin != null || s.sizeMax != null ? 1 : 0) + (s.psfMin != null || s.psfMax != null ? 1 : 0) + (s.possession ? 1 : 0) + s.status.length + s.amenities.length +
     s.approvals.length + (s.verified ? 1 : 0) + s.lens.length + (s.park ? 1 : 0)
   );
 }
@@ -318,6 +351,9 @@ export function parseListingState(params: URLSearchParams): ListingState {
   s.max = num(params.get('max'));
   s.sizeMin = num(params.get('smin'));
   s.sizeMax = num(params.get('smax'));
+  s.psfMin = num(params.get('psfmin'));
+  s.psfMax = num(params.get('psfmax'));
+  s.near = params.get('near') === 'me';
   s.possession = oneOf(params.get('pos'), ['ready', '12m', '1-3y', '3y+'] as const);
   s.status = list(params.get('status')).filter((v): v is StatusKey => STATUS_OPTIONS.some((o) => o.value === v));
   s.amenities = list(params.get('amen'));
@@ -330,7 +366,7 @@ export function parseListingState(params: URLSearchParams): ListingState {
   s.park = techParkById(params.get('park') ?? '') ? params.get('park')! : '';
   const radius = num(params.get('pkm'));
   s.parkKm = radius != null && (RADIUS_CHOICES as readonly number[]).includes(radius) ? radius : DEFAULT_RADIUS;
-  s.sort = oneOf(params.get('sort'), ['relevance', 'price-asc', 'price-desc', 'possession', 'newest'] as const) || 'relevance';
+  s.sort = oneOf(params.get('sort'), ['relevance', 'price-asc', 'price-desc', 'psf-asc', 'psf-desc', 'possession', 'newest'] as const) || 'relevance';
   s.view = oneOf(params.get('view'), ['grid', 'list'] as const) || 'grid';
 
   // Links from the previous version of the site keep working.
@@ -368,6 +404,9 @@ export function serializeListingState(s: ListingState): string {
   if (s.max != null) params.set('max', String(s.max));
   if (s.sizeMin != null) params.set('smin', String(s.sizeMin));
   if (s.sizeMax != null) params.set('smax', String(s.sizeMax));
+  if (s.psfMin != null) params.set('psfmin', String(s.psfMin));
+  if (s.psfMax != null) params.set('psfmax', String(s.psfMax));
+  if (s.near) params.set('near', 'me');
   if (s.possession) params.set('pos', s.possession);
   if (s.status.length) params.set('status', s.status.join(','));
   if (s.amenities.length) params.set('amen', s.amenities.join(','));

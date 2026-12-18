@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { usePathname, useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDownRight, ArrowDownUp, ArrowLeft, ArrowUpRight, Building2, Calculator, ChevronRight, GitCompareArrows, IndianRupee, Menu, MessageCircle, Search, ShieldCheck, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowDownRight, ArrowDownUp, ArrowLeft, ArrowUpRight, Building2, Calculator, ChevronRight, GitCompareArrows, IndianRupee, LocateFixed, Menu, MessageCircle, Search, ShieldCheck, SlidersHorizontal, X } from 'lucide-react';
 import type { Corridor, MarketSnapshot, Property, SiteSettings } from '@/lib/data/types';
 import {
   APPROVAL_OPTIONS,
@@ -43,6 +43,7 @@ import { ADVISOR_NAME, whatsAppLink } from '@/lib/contact';
 import { compareSheetStore, compareStore } from '@/lib/ui/stores';
 import { budgetBucket, track } from '@/lib/ui/visitor';
 import { latestSnapshots } from '@/components/home/MarketTicker';
+import { distanceFrom, kmLabel, locate, locateError, readNear, type Coords } from '@/lib/near';
 
 const CostStudio = dynamic(() => import('@/components/property/CostStudio'), { ssr: false, loading: () => <div className="skeleton h-80 rounded-xl" /> });
 
@@ -58,6 +59,8 @@ function extraChips(s: ListingState, builders: Map<string, string> = new Map()):
   s.bhk.forEach((b) => chips.push({ key: `b-${b}`, label: bhkLabel(b), patch: { bhk: s.bhk.filter((x) => x !== b) } }));
   if (s.min != null || s.max != null)
     chips.push({ key: 'budget', label: budgetSummary(s.min, s.max, s.seg === 'rent' || s.seg === 'commercial'), patch: { min: null, max: null } });
+  if (s.psfMin != null || s.psfMax != null)
+    chips.push({ key: 'psf', label: s.psfMin != null && s.psfMax != null ? `₹${s.psfMin.toLocaleString('en-IN')}–${s.psfMax.toLocaleString('en-IN')}/sq.ft` : s.psfMax != null ? `Under ₹${s.psfMax.toLocaleString('en-IN')}/sq.ft` : `₹${s.psfMin!.toLocaleString('en-IN')}+/sq.ft`, patch: { psfMin: null, psfMax: null } });
   if (s.sizeMin != null || s.sizeMax != null) chips.push({ key: 'size', label: `${s.sizeMin ?? 0}–${s.sizeMax ?? '∞'} sq.ft`, patch: { sizeMin: null, sizeMax: null } });
   if (s.possession) chips.push({ key: 'pos', label: POSSESSION_OPTIONS.find((o) => o.value === s.possession)!.label, patch: { possession: '' } });
   s.status.forEach((v) => chips.push({ key: `s-${v}`, label: STATUS_OPTIONS.find((o) => o.value === v)!.label, patch: { status: s.status.filter((x) => x !== v) } }));
@@ -311,7 +314,32 @@ export default function PropertyResults({ properties, corridors, snapshots, cost
 
   const zone = state.zone ? zoneById(state.zone) : undefined;
   const area = state.corridors.length === 1 ? corridors.find((c) => c.id === state.corridors[0]) : undefined;
-  const results = useMemo(() => applyListing(properties, state), [properties, state]);
+  // Near me: the location stays in this tab (lib/near.ts); results go nearest first unless the
+  // visitor picked another order.
+  const [near, setNear] = useState<Coords | null>(null);
+  const [nearMsg, setNearMsg] = useState('');
+  const [nearBusy, setNearBusy] = useState(false);
+  useEffect(() => {
+    if (state.near) setNear(readNear());
+  }, [state.near]);
+  const useMyLocation = async () => {
+    setNearBusy(true);
+    setNearMsg('');
+    try {
+      setNear(await locate());
+    } catch (error) {
+      setNearMsg(locateError(error));
+    } finally {
+      setNearBusy(false);
+    }
+  };
+  const nearOn = state.near && near != null;
+  const results = useMemo(() => {
+    const list = applyListing(properties, state);
+    if (!state.near || !near || state.sort !== 'relevance') return list;
+    const km = (p: Property) => distanceFrom(near, p)?.km ?? Infinity;
+    return list.map((p, i) => ({ p, i, km: km(p) })).sort((a, b) => a.km - b.km || a.i - b.i).map((x) => x.p);
+  }, [properties, state, near]);
   const shown = results.slice(0, limit);
   const countWith = (patch: Partial<ListingState>) => properties.filter((p) => matchesListing(p, { ...state, ...patch })).length;
 
@@ -497,15 +525,17 @@ export default function PropertyResults({ properties, corridors, snapshots, cost
           <Breadcrumbs items={crumbs} />
         </div>
 
-        <div className="flex items-start gap-2 sm:mt-1">
+        <div className="flex items-center gap-2 sm:mt-1">
           {zone && (
             <button type="button" onClick={up} className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-line bg-surface hover:border-ink/40 sm:hidden" aria-label="Go back one level">
               <ArrowLeft className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
             </button>
           )}
           <div className="min-w-0 flex-1">
-            <h1 className="truncate font-serif text-[1.6rem] leading-tight sm:text-[2.1rem] lg:text-[2.3rem]">{title}</h1>
-            <p className="mt-1 truncate text-[13px] text-ink-muted sm:text-[0.95rem]" aria-live="polite">
+            {/* The visible title is turned off: the region and area chips below already say where you
+                are, and without it more of the first property card shows. Kept for screen readers and search engines. */}
+            <h1 className="sr-only">{title}</h1>
+            <p className="truncate leading-[3rem] sm:leading-normal text-[13px] text-ink-muted sm:text-[0.95rem]" aria-live="polite">
               <strong className="text-ink">{results.length}</strong> {results.length === 1 ? one : many}
               {context ? ` · ${context}` : ''}
             </p>
@@ -607,6 +637,25 @@ export default function PropertyResults({ properties, corridors, snapshots, cost
           </div>
         </div>
 
+        {state.near && (
+          <div className="mt-3 flex flex-wrap items-center gap-2 rounded-[14px] border border-line bg-surface px-3 py-2.5 text-sm">
+            <LocateFixed className="h-4 w-4 shrink-0 text-accent-ink" aria-hidden="true" />
+            {nearOn ? (
+              <span className="min-w-0 flex-1">{state.sort === 'relevance' ? 'Nearest to you first' : 'Near me is on: pick “Featured first” in Sort to see nearest first'}</span>
+            ) : (
+              <>
+                <span className="min-w-0 flex-1">{nearMsg || 'Share your location to see the projects nearest to you.'}</span>
+                <button type="button" onClick={useMyLocation} disabled={nearBusy} className="btn-primary min-h-[40px] px-3 text-sm">
+                  {nearBusy ? 'Locating…' : 'Use my location'}
+                </button>
+              </>
+            )}
+            <button type="button" onClick={() => update({ near: false })} className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink-muted hover:bg-surface-2" aria-label="Turn off Near me">
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+
         {park && (
           <div className="no-scrollbar -mx-1 mt-3 flex items-center gap-2 overflow-x-auto px-1" role="group" aria-label={`Distance from ${park.name}`}>
             <span className="shrink-0 text-2xs font-semibold uppercase tracking-[0.14em] text-ink-muted">Within</span>
@@ -700,7 +749,7 @@ export default function PropertyResults({ properties, corridors, snapshots, cost
             <ul data-testid="results" key={`${state.zone}|${state.corridors.join()}|${state.loc}|${state.seg}`} className="stagger grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
               {shown.map((p, i) => (
                 <li key={p.id} style={{ '--i': Math.min(i, 8) } as React.CSSProperties}>
-                  <ExploreCard property={p} priority={i < 2} commute={park ? cardReason(p) : undefined} />
+                  <ExploreCard property={p} priority={i < 2} commute={park ? cardReason(p) : nearOn ? (distanceFrom(near!, p) ? kmLabel(distanceFrom(near!, p)!) : undefined) : undefined} />
                 </li>
               ))}
               {results.length <= 2 && (
