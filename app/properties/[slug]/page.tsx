@@ -7,7 +7,7 @@ import { breadcrumbJsonLd, faqJsonLd, pageOpenGraph, propertyBreadcrumbs, proper
 import { similarProperties } from '@/lib/similar';
 import { BrowseAreas } from '@/components/layout/BrowseAreas';
 
-export const revalidate = 3600;
+export const revalidate = 86400; // once a day; admin saves refresh pages at once (app/api/revalidate)
 
 // Pages listed here are built ahead; any other slug renders on its first visit. If the database
 // can't be read during the build, build none ahead rather than failing the deploy.

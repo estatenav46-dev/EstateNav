@@ -1,7 +1,7 @@
 import { getListingCards, getPublishedBlogs } from '@/lib/data/cached';
 import { absoluteUrl } from '@/lib/site';
 
-export const revalidate = 3600;
+export const revalidate = 86400; // once a day; admin saves refresh pages at once (app/api/revalidate)
 
 // Image sitemap (Next.js 14's sitemap.ts cannot list images): project photos and blog covers, so
 // Google Images and visual AI search can find them and link back to the right page.
@@ -27,5 +27,5 @@ export async function GET() {
       ),
     '</urlset>',
   ].join('\n');
-  return new Response(body, { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400' } });
+  return new Response(body, { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=604800' } });
 }

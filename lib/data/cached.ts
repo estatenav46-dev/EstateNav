@@ -8,10 +8,10 @@ import type { Property } from './types';
 
 // Cached reads for public pages (ISR on Vercel). Admin publish actions call
 // revalidateTag('properties' | 'catalogue' | 'settings') through /api/revalidate, so admin changes
-// show at once; the timed refresh is only a safety net. It is kept long (1 hour) because every
-// refresh re-reads whole Firestore collections, and a short timer used up the free plan's daily
-// read quota. Development keeps data for 30s.
-const REVALIDATE = process.env.NODE_ENV === 'development' ? 30 : 3600;
+// show at once; the timed refresh is only a safety net. It is kept long (1 day): every refresh
+// re-reads whole Firestore collections and rebuilds pages, and an hourly timer used up both
+// Firestore's daily read quota and Vercel's monthly ISR-write and CPU limits. Development keeps data for 30s.
+const REVALIDATE = process.env.NODE_ENV === 'development' ? 30 : 86400;
 
 // During `next build` many pages render in parallel and each would read the same collections.
 // Share one read per collection per build worker instead.

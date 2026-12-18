@@ -3,7 +3,7 @@ import PropertyResults from './PropertyResults';
 import { getCorridors, getDevelopers, getMarketSnapshots, getListingCards, getSettings } from '@/lib/data/cached';
 import { pageOpenGraph } from '@/lib/seo';
 
-export const revalidate = 3600;
+export const revalidate = 86400; // once a day; admin saves refresh pages at once (app/api/revalidate)
 
 const title = 'Bengaluru property listings';
 const description = 'Filter verified Bengaluru homes, plots and workspaces by corridor, BHK, budget, possession and approvals — direct-developer pricing, zero buyer brokerage.';

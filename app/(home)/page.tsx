@@ -15,7 +15,7 @@ import { getCorridors, getDevelopers, getMarketSnapshots, getPublishedBlogs, get
 import { realEstateAgentJsonLd } from '@/lib/seo';
 import { toTeaserCard } from '@/lib/data/publicView';
 
-export const revalidate = 3600;
+export const revalidate = 86400; // once a day; admin saves refresh pages at once (app/api/revalidate)
 
 export const metadata: Metadata = {
   title: { absolute: 'EstateNav | Verified Bengaluru homes, plots & workspaces' },

@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 
-const POLL_MS = 15_000;
+// Every 2 minutes: each check is a server call, and 15 seconds per open tab added up on Vercel.
+const POLL_MS = 120_000;
 
 // Keeps open pages current: when the data version changes (an admin save), the page refreshes in
-// place: same URL, scroll and filters, new data. Checks every 15 seconds while the tab is visible
+// place: same URL, scroll and filters, new data. Checks every 2 minutes while the tab is visible
 // and straight away when the visitor comes back to the tab. Waits while someone is typing in a form
 // or has a dialog open.
 export function LiveRefresh({ version }: { version: string }) {
